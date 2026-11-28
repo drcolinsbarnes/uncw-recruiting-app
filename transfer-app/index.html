@@ -711,7 +711,7 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
     <div class="app-header">
       <div>
         <h1>UNCW Transfer Portal</h1>
-        <div class="sub">Women's Soccer · v5.1</div>
+        <div class="sub">Women's Soccer · v5.2</div>
       </div>
       <button class="switch-btn" onclick="switchToRecruitingApp()">↔ Recruiting App</button>
     </div>
@@ -3054,8 +3054,15 @@ function tdRating(p, season) {
 // they follow the grad year, so a coach fixing a grad year fixes the analysis.
 function tdStatus(p, season) {
   if (p.status === 'portal' || p.status === 'leaving' || p.status === 'incoming' || p.status === 'redshirt' || p.status === 'target') return p.status;
+  // Year in college (Colin, Nov 28, 2026): five seasons in five years, so Year 5 is her last season. A row's own year only
+  // decides leaving after ITS season (a 2027 row read for 2026 is never 'graduating'). Old rows with no year fall back to grad year.
+  if (p.year_in_college != null) return (p.season === season && p.year_in_college >= 5) ? 'graduating' : 'returning';
   if (p.grad_year && p.grad_year <= season + 1) return 'graduating';
   return 'returning';
+}
+function tdYear(p, season) {     // the year shown for this season: a 2026 player carried onto 2027 is a year older
+  if (p.year_in_college == null) return null;
+  return Math.min(5, p.year_in_college + (p._from2026 && season === TD_NEXT ? 1 : 0));
 }
 function tdLeaves(p, season) { var st = tdStatus(p, season); return st === 'portal' || st === 'leaving' || st === 'graduating'; }
 
@@ -3112,7 +3119,8 @@ function tdPlayerHtml(p, season, slot, i) {
   if (season === TD_NEXT && st === 'redshirt') tag = '<span class="td-tag rs">RS</span>';
   if (season === TD_NEXT && st === 'target') tag = '<span class="td-tag tgt">target</span>';
   var gone = false;
-  var gy = p.grad_year ? "'" + String(p.grad_year).slice(-2) : '';
+  var yy = tdYear(p, season);
+  var gy = yy ? ' Y' + yy : (p.grad_year ? " '" + String(p.grad_year).slice(-2) : '');
   return '<div class="td-p ' + (i === 0 ? 'starter' : 'reserve') + (gone ? ' gone' : '') + (st === 'target' ? ' tgt' : '') + '" onclick="tdClick(' + "'" + encodeURIComponent(p.player_key) + "'," + (p._from2026 ? 2026 : p.season) + ')" title="' + (p.player_name || '') + (p.note ? ' — ' + p.note.replace(/"/g, '') : '') + '">' +
     '<div class="td-j">' + (p.jersey != null && p.jersey !== '' ? p.jersey : '') + '</div>' +
     '<div class="td-n"><span class="fn">' + first + ' </span><span class="fi">' + (first || '').charAt(0) + '. </span>' + last + '<span class="gy">' + gy + '</span>' + tag + '</div>' +
@@ -3155,7 +3163,7 @@ function renderDepth() {
     var mins = rows.reduce(function(a, r) { var x = tdStat(r, season); return a + (x ? x.minutes || 0 : 0); }, 0);
     meta = rows.length + ' players · ' + mins.toLocaleString() + ' minutes on record';
   }
-  if (tdEditing) meta = 'Tap a player to change position, depth, grad year or status';
+  if (tdEditing) meta = 'Tap a player to change position, depth, year or status';
   document.getElementById('tdMeta').textContent = meta;
 
   var pitch = '<div class="td-pitch"><svg class="lines" viewBox="0 0 100 140" preserveAspectRatio="none">' +
@@ -3186,7 +3194,7 @@ function tdLeavingHtml() {
   rows.forEach(function(r) { var x = tdStat(r, 2026); if (x) { tot += x.minutes || 0; if (tdLeaves(r, 2026)) lost += x.minutes || 0; } });
   var lbl = { portal: 'portal', leaving: 'leaving', graduating: 'graduating' };
   return '<div class="td-panel"><h3>Leaving after 2026</h3><p class="hint">' + gone.length + ' players, ' +
-    (tot ? Math.round(100 * lost / tot) : 0) + '% of 2026 minutes. Wrong? Turn on Edit and fix the grad year or status.</p>' +
+    (tot ? Math.round(100 * lost / tot) : 0) + '% of 2026 minutes. Wrong? Turn on Edit and fix the year or status.</p>' +
     gone.sort(function(a, b) { var x = tdStat(a, 2026), y = tdStat(b, 2026); return (y ? y.minutes : 0) - (x ? x.minutes : 0); })
       .map(function(r) { var x = tdStat(r, 2026), rt = tdRating(r, 2026);
         return '<div class="td-list-row"><span>' + r.player_name + ' <span style="color:var(--muted)">' + TD_GROUP[r.slot || 'OUT'] + '</span></span><span>' +
@@ -3426,10 +3434,10 @@ function tdEdit(key, srcSeason) {
     (isNew ? '<label>Name</label><input id="tdName" placeholder="First Last">' : '') +
     '<div class="two"><div><label>Position</label><select id="tdSlot">' + TD_SLOTS.map(function(s) { return opt(s, s === 'OUT' ? 'Not in XI' : s, p.slot || 'OUT'); }).join('') + '</select></div>' +
     '<div><label>Depth (1 = starter)</label><input id="tdDepth" type="number" min="1" max="9" value="' + (p.depth || 1) + '"></div></div>' +
-    '<div class="two"><div><label>Grad year</label><input id="tdGrad" type="number" min="2024" max="2035" value="' + (p.grad_year || '') + '"></div>' +
+    '<div class="two"><div><label>Year in college</label><select id="tdYear"><option value="">—</option>' + [1, 2, 3, 4, 5].map(function(y) { var cur = tdYear(p, season) || (isNew && season === TD_NEXT ? 1 : null); return '<option value="' + y + '"' + (cur === y ? ' selected' : '') + '>Year ' + y + (y === 5 ? ' (last season)' : ' · ' + (5 - y) + ' left after') + '</option>'; }).join('') + '</select></div>' +
     '<div><label>Jersey</label><input id="tdJersey" value="' + (p.jersey || '') + '"></div></div>' +
     '<label>Our rating (0-100, blank = model' + (function() { var m = tdRating(Object.assign({}, p, { coach_rating: null }), season); return m ? ': ' + Math.round(m.v) : ''; })() + ')</label><input id="tdRate" type="number" min="0" max="100" step="0.5" value="' + (p.coach_rating != null ? p.coach_rating : '') + '">' +
-    '<label>Status</label><select id="tdStatus">' + opt('', 'From grad year (returning / graduating)', st) + opt('portal', 'In the portal', st) + opt('leaving', 'Leaving / not returning', st) +
+    '<label>Status</label><select id="tdStatus">' + opt('', 'From year in college (Year 5 = last season)', st) + opt('portal', 'In the portal', st) + opt('leaving', 'Leaving / not returning', st) +
       opt('redshirt', 'Redshirt', st) + opt('incoming', 'Incoming', st) + '</select>' +
     '<label>Note</label><input id="tdNote" value="' + (p.note || '').replace(/"/g, '&quot;') + '">' +
     '<div class="err" id="tdErr"></div><div class="btns"><button onclick="document.getElementById(\'tdModal\').remove()">Cancel</button><button class="save" id="tdSave">Save</button></div></div>';
@@ -3437,13 +3445,13 @@ function tdEdit(key, srcSeason) {
   document.getElementById('tdSave').onclick = function() {
     var name = isNew ? document.getElementById('tdName').value.trim() : p.player_name;
     if (!name) { document.getElementById('tdErr').textContent = 'Enter a name.'; return; }
-    var g = parseInt(document.getElementById('tdGrad').value, 10);
+    var yv = parseInt(document.getElementById('tdYear').value, 10);
     var row = {
       school_id: UNCW_SCHOOL_ID, season: season,
       player_key: isNew ? 'name:' + tdSlug(name) : p.player_key, unified_id: p.unified_id || null,
       player_name: name, jersey: document.getElementById('tdJersey').value.trim() || null, roster_pos: p.roster_pos || null,
       slot: document.getElementById('tdSlot').value, depth: parseInt(document.getElementById('tdDepth').value, 10) || 1,
-      grad_year: isNaN(g) ? null : g, class_year: p.class_year || null,
+      grad_year: p.grad_year || null, year_in_college: isNaN(yv) ? null : yv, class_year: p.class_year || null,
       status: document.getElementById('tdStatus').value || null,
       note: document.getElementById('tdNote').value.trim() || null,
       updated_by: (window.currentUserEmail || null)
@@ -3457,8 +3465,9 @@ function tdEdit(key, srcSeason) {
     recruitSupa.from('team_depth').upsert(row, { onConflict: 'school_id,season,player_key' }).then(function(res) {
       if (res.error) { btn.disabled = false; btn.textContent = 'Save'; document.getElementById('tdErr').textContent = 'Could not save: ' + res.error.message; return; }
       // A grad-year fix on the 2026 row is what the 2027 analysis reads, so keep the two in step.
-      var follow = (season === TD_NEXT && !isNew && tdFind(row.player_key, 2026) && row.grad_year)
-        ? recruitSupa.from('team_depth').update({ grad_year: row.grad_year }).eq('school_id', UNCW_SCHOOL_ID).eq('season', 2026).eq('player_key', row.player_key)
+      // A year set on the 2027 tab for a returner is her 2027 year: keep her 2026 row one year younger, which is what the analysis reads.
+      var follow = (season === TD_NEXT && !isNew && tdFind(row.player_key, 2026) && row.year_in_college)
+        ? recruitSupa.from('team_depth').update({ year_in_college: Math.max(1, row.year_in_college - 1) }).eq('school_id', UNCW_SCHOOL_ID).eq('season', 2026).eq('player_key', row.player_key)
         : Promise.resolve({});
       follow.then(function() { bg.remove(); loadDepth(); });
     });

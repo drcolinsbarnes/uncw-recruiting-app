@@ -266,6 +266,7 @@ body {
 .pa-aw { font-size:9px; font-weight:800; padding:1px 5px; border-radius:20px; margin-left:3px; background:#fef3c7; color:#92400e; }
 
 .xfer-prev { background: #ede9fe; color: #5b21b6; }
+.pos-pick { font-size: 11px; padding: 1px 4px; margin: 0 6px 0 4px; border: 1px solid #cfe9e7; border-radius: 6px; color: #00706b; background: #fff; }
 .pos-tag { display: inline-block; background: var(--navy); color: #fff; font-size: 9px;
   font-weight: 700; padding: 1px 5px; border-radius: 20px; margin-right: 4px; }
 .tier-tag { font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 20px; }
@@ -711,7 +712,7 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
     <div class="app-header">
       <div>
         <h1>UNCW Transfer Portal</h1>
-        <div class="sub">Women's Soccer · v5.2</div>
+        <div class="sub">Women's Soccer · v5.3</div>
       </div>
       <button class="switch-btn" onclick="switchToRecruitingApp()">↔ Recruiting App</button>
     </div>
@@ -1242,7 +1243,7 @@ function newPlayerCard(p) {
   return '<div class="player-header">' +
     '<div class="player-name">' + p._name + '</div>' +
     '<div class="player-sub">' + (t.short_name || t.name || 'Unknown school') + ' · ' + (t.conference_short || t.conference || '—') + '</div>' +
-    '<div class="player-sub" style="margin-top:5px"><span class="pos-tag">' + (p.primary_pos || 'N/A') + '</span>' +
+    '<div class="player-sub" style="margin-top:5px"><span class="pos-tag">' + posLbl(p) + '</span>' + posPicker(p) +
       (t.tier ? '<span class="tier-tag tier-' + t.tier.split(' ')[0] + '" style="margin-left:6px">' + t.tier + '</span>' : '') + ssFitTag(p, true) +
       ncaaTag(p.unified_id) + '</div>' +
     '<div class="pt-block"><div class="pt-head">' + (p.season || '').replace('FA', '') + ' season</div>' +
@@ -1416,7 +1417,7 @@ function attachNames() {
     if (i >= ids.length) {
       allPlayers.forEach(function(p) { p._name = names[p.unified_id] || p.unified_id; });
       populateSeasonFilter();
-      addPortalStubs(function() {
+      addPortalStubs(function() { loadPositions(function() {
       populateTeamFilter();
       renderPlayers();
       ssZones = null; ssRefsCache = null; ssCurCache = null; ssLoad();
@@ -1425,7 +1426,7 @@ function attachNames() {
       loadInterest();
       loadEmailInterest();
       loadPortalInfo();
-      });
+      }); });
       return;
     }
     careerSupa.from('unified_players').select('unified_id,first,last')
@@ -1493,7 +1494,7 @@ function interestTable(rows, headEl, bodyEl, barEl, extraHead, extraCell, empty)
         '</div></td>' +
       '<td class="col-rating rating">' +
         (x.p.composite_adj == null ? '—' : Math.round(x.p.composite_adj)) + '</td>' +
-      '<td>' + (x.p.primary_pos || 'N/A') + '</td>' + extraCell(x) + '</tr>';
+      '<td>' + posLbl(x.p) + '</td>' + extraCell(x) + '</tr>';
   }).join('') || '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted)">' +
       empty + '</td></tr>';
 }
@@ -1549,7 +1550,7 @@ function renderShortlist() {
       return '<tr onclick="openPlayerDetail(\'' + x.p.unified_id + '\',\'' + x.p.season + '\',' + (x.p.team_id || 'null') + ')">' +
         '<td class="col-name"><b>' + x.p._name + '</b><div class="sub">' + (t.short_name || t.name || '—') + (t.conference_short ? ' · ' + t.conference_short : '') + '</div></td>' +
         '<td class="col-rating rating">' + (x.p.composite_adj == null ? '—' : Math.round(x.p.composite_adj)) + '</td>' +
-        '<td>' + (x.p.primary_pos || 'N/A') + '</td>' + cell(x) + '</tr>';
+        '<td>' + posLbl(x.p) + '</td>' + cell(x) + '</tr>';
     }).join('');
   });
   document.getElementById('shortBody').innerHTML = html;
@@ -1718,6 +1719,65 @@ function addPortalStubs(done) {
   }
   page(0);
 }
+// ── Positions for portal players (Nov 28, 2026, Colin) ──
+// Recruiting DB portal_positions: listed_pos = her school's roster / box scores (GK, D, M, F, M/F…),
+// written by portal_positions.py; pos = the exact spot a coach picks on her card, which wins over
+// both the roster and the model. A broad D shows under CB and OB, M under DM/CM/AM, F under WF/CF.
+var posInfo = {};
+var POS_BROAD = { GK: ['GK'], D: ['CB', 'OB'], M: ['DM', 'CM', 'AM'], F: ['WF', 'CF'] };
+var POS_EXACT = ['GK', 'CB', 'OB', 'DM', 'CM', 'AM', 'WF', 'CF'];
+function posApply(uid) {
+  var e = posInfo[uid];
+  allPlayers.forEach(function(p) {
+    if (p.unified_id !== uid) return;
+    if (!('_model_pos' in p)) p._model_pos = p.primary_pos || null;
+    p.primary_pos = p._model_pos; p._broad = null; p._pos_coach = false;
+    if (!e) return;
+    if (e.pos) { p.primary_pos = e.pos; p._pos_coach = true; }
+    else if (!p.primary_pos && e.listed_pos) {
+      if (e.listed_pos === 'GK') p.primary_pos = 'GK'; else p._broad = e.listed_pos;
+    }
+  });
+}
+function loadPositions(done) {
+  if (!UNCW_SCHOOL_ID) { done(); return; }
+  var acc = [];
+  (function page(off) {
+    recruitSupa.from('portal_positions').select('unified_id,listed_pos,listed_src,pos').eq('school_id', UNCW_SCHOOL_ID)
+      .range(off, off + 999).then(function(r) {
+        if (r.error) { console.warn('positions', r.error.message); done(); return; }
+        acc = acc.concat(r.data || []);
+        if ((r.data || []).length === 1000) { page(off + 1000); return; }
+        acc.forEach(function(x) { posInfo[x.unified_id] = x; });
+        Object.keys(posInfo).forEach(posApply);
+        done();
+      });
+  })(0);
+}
+function posLbl(p) { return p.primary_pos || p._broad || 'N/A'; }
+function posMatch(p, pos) {
+  if (pos === 'N/A') return !p.primary_pos && !p._broad;
+  if (p.primary_pos) return p.primary_pos === pos;
+  if (!p._broad) return false;
+  return p._broad.split('/').some(function(b) { return (POS_BROAD[b] || []).indexOf(pos) >= 0; });
+}
+function posPicker(p) {
+  var e = posInfo[p.unified_id] || {}, uid = String(p.unified_id).replace(/'/g, "\\'");
+  var mp = ('_model_pos' in p) ? p._model_pos : p.primary_pos;
+  var src = e.listed_pos ? 'Roster says ' + e.listed_pos + (e.listed_src ? ' (' + e.listed_src + ')' : '') : (mp ? 'From her stats: ' + mp : 'No position on file');
+  return '<select class="pos-pick" title="' + src.replace(/"/g, '&quot;') + '. Pick her exact spot to override." onchange="setPos(\'' + uid + '\', this.value)">' +
+    '<option value="">' + (e.pos ? 'Use data (' + (mp || e.listed_pos || 'none') + ')' : 'Set position') + '</option>' +
+    POS_EXACT.map(function(c) { return '<option value="' + c + '"' + (e.pos === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') +
+    '</select>' + (e.pos ? '<span class="fit-note">Set by coach</span>' : (p._broad ? '<span class="fit-note">' + src + '</span>' : ''));
+}
+function setPos(uid, val) {
+  var row = { school_id: UNCW_SCHOOL_ID, unified_id: uid, pos: val || null };
+  recruitSupa.from('portal_positions').upsert(row, { onConflict: 'school_id,unified_id' }).select().then(function(r) {
+    if (r.error) { alert('Could not save position: ' + r.error.message); return; }
+    posInfo[uid] = Object.assign(posInfo[uid] || {}, { pos: val || null });
+    posApply(uid); renderPlayers();
+  });
+}
 function stubCard(p) {
   var x = p._portal || {}, t = teamsById[p.team_id] || {};
   var why = x.match_conf === 'ambiguous' ? 'Two or more players at her school share this surname, so she could not be matched safely.'
@@ -1726,6 +1786,7 @@ function stubCard(p) {
   return '<div class="card"><h2>' + p._name + '</h2>' +
     '<div class="sub">' + (t.short_name || x.source_school || '') + (x.source_conf ? ' · ' + x.source_conf : '') +
     (x.division ? ' · Div ' + x.division : '') + '</div>' +
+    '<div class="sub" style="margin-top:5px"><span class="pos-tag">' + posLbl(p) + '</span>' + posPicker(p) + '</div>' +
     '<div class="pt-block"><div class="pt-head">In the transfer portal' +
     '<span class="pt-role" style="color:#065f46;background:#d1fae5">Active</span></div>' +
     '<div class="pt-body">' + (x.ncaa_id ? 'NCAA ID ' + x.ncaa_id + '. ' : '') + 'Entered ' + (x.entered_date || '—') + '. ' + why + ' No rating or stats to show.</div></div>' +
@@ -2430,7 +2491,7 @@ function paDraw() {
     var c = e.target.getAttribute && e.target.getAttribute('data-i');
     if (c == null) { tip.style.display = 'none'; return; }
     var r = rows[+c], p = r.p, t = teamsById[p.team_id] || {};
-    tip.innerHTML = '<b>' + p._name + '</b> · ' + (p.primary_pos || 'N/A') + '<br>' + (t.short_name || t.name || '') + ' · ' + (t.conference_short || '') + ' · ' + paTier(p) +
+    tip.innerHTML = '<b>' + p._name + '</b> · ' + posLbl(p) + '<br>' + (t.short_name || t.name || '') + ' · ' + (t.conference_short || '') + ' · ' + paTier(p) +
       '<br>' + Y.l + ': <b>' + paFmt(Y, r.y) + '</b><br>' + X.l + ': <b>' + paFmt(X, r.x) + '</b><br>' + Math.round(r.m) + ' min · rating ' + (p.composite_adj == null ? 'n/a' : Math.round(p.composite_adj)) +
       (paAwardLabel(p) !== 'No award' ? '<br>' + paAwardLabel(p) : '');
     var b = wrap.getBoundingClientRect(), lx = e.clientX - b.left, ly = e.clientY - b.top;
@@ -2561,7 +2622,7 @@ function filteredPlayers() {
     // current season never appears.
     if (!activePool[p.unified_id]) return false;
     if (season && p.season !== season) return false;
-    if (pos && (pos === 'N/A' ? !!p.primary_pos : p.primary_pos !== pos)) return false;   // N/A = position unknown (Nov 26, 2026)
+    if (pos && !posMatch(p, pos)) return false;   // N/A = position unknown (Nov 26); a roster D/M/F counts for each spot it covers (Nov 28)
     if (mdOn('conf') && (!t || !MD.conf.sel[t.conference])) return false;
     if (mdOn('tier') && (!t || !MD.tier.sel[t.tier])) return false;
     if (!ratingPasses(p)) return false;
@@ -2788,7 +2849,7 @@ function renderPlayers() {
         var sch = t.short_name || t.name || '—';
         var cf  = t.conference_short || '';
         return '<td class="col-name">' +
-          '<span class="pos-tag">' + (p.primary_pos || 'N/A') + '</span><b>' + p._name + '</b>' +
+          '<span class="pos-tag">' + posLbl(p) + '</span><b>' + p._name + '</b>' +
           (emailInterest[p.unified_id]
              ? '<span class="xfer-tag xfer-mail" title="' + emailTitle(emailInterest[p.unified_id]) + '">✉ ' + emailInterest[p.unified_id].level + '</span>' : '') +
           (p.transfer_history === 'active'
@@ -3658,7 +3719,7 @@ function openPlayerDetail(unifiedId, season, teamId, roster) {
       (t.conference_short || t.conference || '—') +
       '</div>' +
     '<div class="player-sub" style="margin-top:5px">' +
-      '<span class="pos-tag">' + (pos || 'N/A') + '</span>' + ncaaTag(p.unified_id) +
+      '<span class="pos-tag">' + posLbl(p) + '</span>' + posPicker(p) + ncaaTag(p.unified_id) +
       (p.listed_pos_raw ? '<span class="fit-note">Listed: ' + p.listed_pos_raw + '</span>' : '') +
       (t.tier ? '<span class="tier-tag tier-' + t.tier.split(' ')[0] + '" style="margin-left:6px">' + t.tier + '</span>' : '') + ssFitTag(p, true) +
     '</div>' +

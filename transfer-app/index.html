@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>UNCW Transfer Portal</title>
+<title>Transfer Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <style>
 :root {
@@ -327,7 +327,7 @@ body {
 .gl-tab, .gl-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 14px; border: 1px solid var(--border);
   background: #fff; color: var(--navy); cursor: pointer; }
 .gl-tab.on { background: var(--navy); color: #fff; border-color: var(--navy); }
-.gl-chip.on { background: #00a6a0; color: #fff; border-color: #00a6a0; }
+.gl-chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
 table.gl { width: 100%; border-collapse: collapse; font-size: 11.5px; }
 table.gl th { font-size: 10px; text-transform: uppercase; color: var(--muted); text-align: right; padding: 4px 3px; border-bottom: 1px solid var(--border); }
 table.gl td { text-align: right; padding: 5px 3px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
@@ -337,7 +337,7 @@ table.gl .rpi { font-size: 9.5px; color: var(--muted); margin-left: 3px; }
 table.gl .W { color: #15803d; font-weight: 700; } table.gl .L { color: #b91c1c; font-weight: 700; } table.gl .T { color: #64748b; font-weight: 700; }
 table.gl tr.dnp td { color: #94a3b8; }
 table.gl tr.tot td { font-weight: 800; border-top: 2px solid var(--navy); background: #f8fafc; }
-table.gl a { color: #00a6a0; text-decoration: none; }
+table.gl a { color: var(--teal); text-decoration: none; }
 .aw-ind { background: #d1fae5; color: #065f46; }
 .hist tr.tot td { font-weight: 800; border-top: 2px solid var(--navy); background: #f8fafc; }
 .est-mark { font-size: 9px; vertical-align: super; letter-spacing: .3px; }
@@ -699,9 +699,9 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
 
   <!-- ══ LOGIN SCREEN (magic link — same mechanism as the recruiting app) ══ -->
   <div id="screenLogin">
-    <h1 id="loginH1">UNCW Transfer Portal</h1>
+    <h1 id="loginH1">Transfer Portal</h1>
     <p>Coach login — magic link, no password needed.</p>
-    <input type="email" id="loginEmail" placeholder="you@uncw.edu">
+    <input type="email" id="loginEmail" placeholder="you@school.edu">
     <button id="loginBtn" onclick="sendMagicLink()">Send magic link</button>
     <div id="loginSent">Check your email — click the link to sign in.</div>
   </div>
@@ -711,10 +711,10 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
 
     <div class="app-header">
       <div>
-        <h1>UNCW Transfer Portal</h1>
-        <div class="sub">Women's Soccer · v5.3</div>
+        <h1 id="appH1">Transfer Portal</h1>
+        <div class="sub">Women's Soccer · v6.0</div>
       </div>
-      <button class="switch-btn" onclick="switchToRecruitingApp()">↔ Recruiting App</button>
+      <button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Recruiting App</button>
     </div>
 
     <div id="configWarning" class="config-warning" style="display:none;"></div>
@@ -760,7 +760,7 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
         <div class="filter-row">
           <select id="fEmail" onchange="renderPlayers()">
             <option value="">Any email interest</option>
-            <option value="any">Emailed UNCW</option>
+            <option value="any" id="fEmailAny">Emailed us</option>
             <option value="2">Emailed 2+ times</option>
             <option value="recent">Emailed in last 14 days</option>
           </select>
@@ -910,7 +910,7 @@ var RECRUIT_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIs
 var CAREER_URL  = 'https://iyxwjxhuedyskfmzqdpq.supabase.co';
 var CAREER_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml5eHdqeGh1ZWR5c2tmbXpxZHBxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyNDU2NzQsImV4cCI6MjA5NTgyMTY3NH0.DuKhtq43xzRMrRXnczF6blSMFG4dYcXwjJ1KMh6mw5c';
 
-var RECRUITING_APP_URL = 'https://uncw-recruiting-app.pages.dev'; // confirmed live URL
+var RECRUITING_APP_URL = location.protocol === 'file:' ? 'https://uncw-recruiting-app.pages.dev' : location.origin + '/';   // Dec 4: same site it was opened from (UNCW's address or WSOC Recruitment)
 // This app now lives INSIDE the uncw-recruiting-app repo (App/uncw-recruiting-app/
 // transfer-app/index.html, added July 31, 2026 — no separate repo/Pages project),
 // so once deployed it'll be reachable at https://uncw-recruiting-app.pages.dev/transfer-app/.
@@ -1017,7 +1017,7 @@ function sendMagicLink() {
   // (current_school_id() resolves via the coaches table and comes back NULL for
   // anyone Colin hasn't added), but they'd still exist as a user in the project.
   // Closed Aug 1, 2026 at Colin's request: accounts are created by Colin only.
-  recruitSupa.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } })
+  recruitSupa.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: window.location.origin + window.location.pathname } })   // Dec 4: return to whichever site the coach signed in from
     .then(function(res) {
       if (res.error) {
         // Supabase returns "Signups not allowed for otp" for an unknown address.
@@ -1117,7 +1117,7 @@ function showScreen(name) {
 }
 
 // ── Boot ─────────────────────────────────────────────────────────────────
-var UNCW_SCHOOL_ID = null;
+var SCHOOL_ID = null;
 
 function boot() {
   if (!careerSupa) {
@@ -1125,30 +1125,33 @@ function boot() {
     w.style.display = 'block';
     w.textContent = '⚠️ Career DB anon key not configured yet — Players tab (and Team tab\'s career-stats overlay) has no data source. Roster bio info on the Team tab still works. See CONFIG comment in this file.';
     document.getElementById('playersResultsBar').textContent = 'Not configured — see warning above.';
-  } else {
-    loadPlayers();
   }
 
-  // Team tab works off the Recruiting DB alone (roster_players), so it loads
-  // regardless of whether the Career DB key is configured yet.
-  recruitSupa.from('schools').select('id').eq('slug', 'uncw').single().then(function(res) {
-    if (res.error || !res.data) {
-      document.getElementById('teamResultsBar').textContent = 'Could not resolve UNCW school_id — see console.';
-      console.error(res.error);
-      return;
-    }
-    UNCW_SCHOOL_ID = res.data.id;
-    loadTeam();
-    // Career DB team_id for UNCW — needed by the player-detail radar to pick
-    // our own best player at a position as the comparison benchmark.
-    if (careerSupa) {
-      careerSupa.from('teams').select('id')
-        .ilike('name', '%North Carolina Wilmington%').limit(1)
-        .then(function(tr) {
-          if (tr.data && tr.data.length) UNCW_TEAM_ID = tr.data[0].id;
-        });
-    }
+  // Dec 4, 2026 (multi-school): the coach's own school, team and colours come from the coaches/schools
+  // tables via current_school_id(). Nothing here is UNCW-specific any more.
+  recruitSupa.rpc('current_school_id').then(function(r) {
+    var sid = r && r.data;
+    if (!sid) { document.getElementById('teamResultsBar').textContent = 'Your account is not linked to a school yet. Ask Colin to add you.'; return; }
+    recruitSupa.from('schools').select('*').eq('id', sid).single().then(function(res) {
+      if (res.error || !res.data) { console.error(res.error); return; }
+      applySchool(res.data);
+      if (careerSupa) loadPlayers();
+      loadTeam();
+    });
   });
+}
+var SCHOOL = { name: 'your team' };
+function homeName() { var t = HOME_TEAM_ID && teamsById[HOME_TEAM_ID]; return (t && t.short_name) || SCHOOL.name || 'your team'; }
+function applySchool(sc) {
+  SCHOOL = sc; SCHOOL_ID = sc.id; HOME_TEAM_ID = sc.team_id || null; UNCW_TEAM_ID = HOME_TEAM_ID;
+  var R = document.documentElement.style, hx = function(c, d) { return '#' + String(c || d).replace('#', ''); };
+  R.setProperty('--navy', hx(sc.primary_color, '1a2f5e'));
+  R.setProperty('--teal', hx(sc.secondary_color, '0f766e'));
+  R.setProperty('--gold', hx(sc.accent_color, 'f0c040'));
+  document.title = sc.name + ' Transfer Portal';
+  ['appH1', 'loginH1'].forEach(function(id) { var e = document.getElementById(id); if (e) e.textContent = sc.name + ' Transfer Portal'; });
+  var o = document.getElementById('fEmailAny'); if (o) o.textContent = 'Emailed ' + sc.name;
+  var y = document.getElementById('youthBtn'); if (y) y.style.display = sc.has_youth_app === false ? 'none' : '';
 }
 
 // ── Players tab — reads Career DB directly (all ncaa_d1 players, not just
@@ -1179,12 +1182,13 @@ var youthLinks = null;   // unified_id -> [youth record + honours], from youth_l
 fetch('youth_links.json', { cache: 'no-cache' }).then(function(r) { return r.ok ? r.json() : {}; })
   .then(function(d) { youthLinks = d || {}; }, function() { youthLinks = {}; });
 
-// ── Players who emailed UNCW about transferring (Career DB, transfer_email_interest) ──
+// ── Players who emailed us about transferring (Recruiting DB transfer_email_interest, this school only — Dec 4, 2026) ──
 // Level: 'Emailed' = one email; 'Repeat' = two or more. recent = last 14 days.
 var emailInterest = {};
 function loadEmailInterest(offset, acc) {
   offset = offset || 0; acc = acc || [];
-  careerSupa.from('transfer_email_interest').select('unified_id,subject,received,sender_email')
+  if (!SCHOOL_ID) return;
+  recruitSupa.from('transfer_email_interest').select('unified_id,subject,received,sender_email').eq('school_id', SCHOOL_ID)
     .order('received', { ascending: false }).range(offset, offset + 999)
     .then(function(r) {
       if (r.error) { console.warn('email interest', r.error.message); return; }
@@ -1251,12 +1255,12 @@ function newPlayerCard(p) {
     portalBlock(p.unified_id) + emailBlock(p.unified_id) + interestBlock(p.unified_id) + '</div>';
 }
 function emailTitle(e) {
-  return 'Emailed UNCW ' + e.n + (e.n === 1 ? ' time' : ' times') + ', last ' + new Date(e.last).toLocaleDateString();
+  return 'Emailed ' + homeName() + ' ' + e.n + (e.n === 1 ? ' time' : ' times') + ', last ' + new Date(e.last).toLocaleDateString();
 }
 function emailBlock(uid) {
   var e = emailInterest[uid];
   if (!e) return '';
-  return '<div class="pt-block"><div class="pt-head">Emailed UNCW' +
+  return '<div class="pt-block"><div class="pt-head">Emailed ' + homeName() +
     '<span class="pt-role" style="color:#1d4ed8;background:#dbeafe">' + e.level + '</span>' +
     (e.recent ? '<span class="pt-conf">last 14 days</span>' : '') + '</div>' +
     '<div class="pt-body">' + e.n + (e.n === 1 ? ' email' : ' emails') + ' · most recent ' +
@@ -1265,8 +1269,8 @@ function emailBlock(uid) {
 }
 
 function loadInterest() {
-  if (!UNCW_SCHOOL_ID) return;
-  recruitSupa.from('transfer_interest').select('*').eq('school_id', UNCW_SCHOOL_ID)
+  if (!SCHOOL_ID) return;
+  recruitSupa.from('transfer_interest').select('*').eq('school_id', SCHOOL_ID)
     .then(function(r) {
       if (r.error) { console.warn('interest load', r.error.message); return; }
       var acc = {};
@@ -1281,7 +1285,7 @@ function loadInterest() {
 // Optimistic: the local copy updates first so the button responds immediately,
 // and a failed write logs rather than silently reverting.
 function setInterest(uid, patch) {
-  var cur = interestByPlayer[uid] || { unified_id: uid, school_id: UNCW_SCHOOL_ID };
+  var cur = interestByPlayer[uid] || { unified_id: uid, school_id: SCHOOL_ID };
   var row = Object.assign({}, cur, patch);
   delete row.created_at; delete row.updated_at; delete row.updated_by;
   interestByPlayer[uid] = row;
@@ -1520,7 +1524,7 @@ function renderShortlist() {
     return '<td>' + (x.p.team_id === HOME_TEAM_ID ? '—' : ssRolePill(x.p)) + (pencil[x.p.unified_id] ? ' <span class="td-tag tgt">pencilled</span>' : '') + '</td>' +
       '<td>' + (x.i.visit_date || '—') + '</td><td>' + ((teamsById[x.p.team_id] || {}).tier || '—') + '</td>';
   };
-  interestTable(rows, 'shortHead', 'shortBody', 'shortResultsBar', '<th>At UNCW</th><th>Visit</th><th>Level</th>', cell,
+  interestTable(rows, 'shortHead', 'shortBody', 'shortResultsBar', '<th>At ' + homeName() + '</th><th>Visit</th><th>Level</th>', cell,
     'No one shortlisted yet — open a player and press ☆ Add to shortlist.');
   var bar = document.getElementById('shortResultsBar');
   bar.innerHTML = rows.length + ' players' + (A ? ' <span class="sl-tog"><button class="' + (slGroup ? 'on' : '') + '" onclick="slGroup=true;renderShortlist()">By 2027 need</button><button class="' + (!slGroup ? 'on' : '') + '" onclick="slGroup=false;renderShortlist()">One list</button></span>' : '');
@@ -1740,10 +1744,10 @@ function posApply(uid) {
   });
 }
 function loadPositions(done) {
-  if (!UNCW_SCHOOL_ID) { done(); return; }
+  if (!SCHOOL_ID) { done(); return; }
   var acc = [];
   (function page(off) {
-    recruitSupa.from('portal_positions').select('unified_id,listed_pos,listed_src,pos').eq('school_id', UNCW_SCHOOL_ID)
+    recruitSupa.from('portal_positions').select('unified_id,listed_pos,listed_src,pos').eq('school_id', SCHOOL_ID)
       .range(off, off + 999).then(function(r) {
         if (r.error) { console.warn('positions', r.error.message); done(); return; }
         acc = acc.concat(r.data || []);
@@ -1771,7 +1775,7 @@ function posPicker(p) {
     '</select>' + (e.pos ? '<span class="fit-note">Set by coach</span>' : (p._broad ? '<span class="fit-note">' + src + '</span>' : ''));
 }
 function setPos(uid, val) {
-  var row = { school_id: UNCW_SCHOOL_ID, unified_id: uid, pos: val || null };
+  var row = { school_id: SCHOOL_ID, unified_id: uid, pos: val || null };
   recruitSupa.from('portal_positions').upsert(row, { onConflict: 'school_id,unified_id' }).select().then(function(r) {
     if (r.error) { alert('Could not save position: ' + r.error.message); return; }
     posInfo[uid] = Object.assign(posInfo[uid] || {}, { pos: val || null });
@@ -1990,7 +1994,7 @@ function paLevels(pool) {
   return '<div class="pa-h">Where portal players are coming from</div>' + paBars(counts, PA_TIERS, PA_COL, tot) +
     '<div class="pa-h">Level × minutes played</div>' + tbl +
     '<div class="pa-note">Level is the tier of the school she is leaving. <b>' + step +
-    '</b> P4 / High Major players have 800+ minutes, the group most likely to be a step up for UNCW. Open the Players view and filter by level and minutes to list them.</div>';
+    '</b> P4 / High Major players have 800+ minutes, the group most likely to be a step up for ' + homeName() + '. Open the Players view and filter by level and minutes to list them.</div>';
 }
 // ══ Portal analysis → Sweet spot (Nov 26, 2026, Colin) ══
 // 16 player types = tier of the school she is leaving x minutes in her last season there. For each type: how often past
@@ -1998,7 +2002,7 @@ function paLevels(pool) {
 // many in today's portal project as starters for the home team. Built from `transfer_moves` (build_transfer_moves.py:
 // Colin's 2018-2026 portal study followed through 2022-2026 box scores, plus the home team's own roster pages).
 // HOME_TEAM_ID is the one switch for "who the app is set up for" (a settings screen comes later).
-var HOME_TEAM_ID = 2403;
+var HOME_TEAM_ID = null;   // set at sign-in from schools.team_id (Dec 4, 2026)
 var ssMoves = null, ssLoading = false, ssZones = null;
 var SS_TIERS = ['P4', 'High Major', 'Mid Major', 'Low Major'], SS_BUCKETS = ['0', '1–299', '300–799', '800+'];
 var SS_PA_BUCKET = { '0': '0 min', '1–299': '1–299 min', '300–799': '300–799 min', '800+': '800+ min' };
@@ -2911,7 +2915,7 @@ var teamRecruitProfile = {};  // ecnl_id -> {club, stars, notes} — pulled from
 function loadTeam() {
   loadDepth();
   document.getElementById('teamResultsBar').textContent = 'Loading roster…';
-  recruitSupa.from('roster_players').select('*').eq('school_id', UNCW_SCHOOL_ID).eq('is_active', true)
+  recruitSupa.from('roster_players').select('*').eq('school_id', SCHOOL_ID).eq('is_active', true)
     .then(function(res) {
       if (res.error) {
         document.getElementById('teamResultsBar').textContent = 'Query error — see console.';
@@ -2942,7 +2946,7 @@ function loadTeam() {
       // All-Conference selection is context the stat line alone doesn't carry.
       var awardsP = recruitSupa.from('roster_awards')
         .select('roster_player_id,season,award_name,award_value')
-        .eq('school_id', UNCW_SCHOOL_ID);
+        .eq('school_id', SCHOOL_ID);
 
       Promise.all([careerP, teamsP, ratingsP, awardsP]).then(function(results) {
         var statsRes = results[0], teamsRes = results[1], ratingsRes = results[2], awardsRes = results[3];
@@ -3061,21 +3065,23 @@ var TD_NEXT = 2027;
 var TD_SLOTS = ['GK','LB','LCB','RCB','RB','DM','LAM','RAM','LW','CF','RW','OUT'];
 var TD_GROUP = { GK:'GK', LB:'OB', RB:'OB', LCB:'CB', RCB:'CB', DM:'DM', LAM:'AM', RAM:'AM', LW:'WF', RW:'WF', CF:'CF', OUT:'OUT' };
 var TD_NEED = [ ['GK',1,'Goalkeeper'], ['CB',2,'Centre backs'], ['OB',2,'Outside backs'], ['DM',1,'Holding mid'], ['AM',2,'Attacking mids'], ['WF',2,'Wide forwards'], ['CF',1,'Centre forward'] ];
-var TD_PLAY = 75.7, TD_MED = 77.7;   // UNCW regulars (800+ min): lowest and median rating — same bars as the "At UNCW" read
+// The home team's regulars (800+ min): lowest and median rating — the same bars as the "At <home team>" read (ssRefs).
+function tdPlay() { return Math.round(ssRefs().low * 10) / 10; }
+function tdMed()  { return Math.round(ssRefs().med * 10) / 10; }
 var tdRows = [], tdStats = {}, tdRate = {}, tdRateB = {}, tdSeason = 2026, tdEditing = false, tdLoadedFor = null, tdMissing = false;
 
 function tdKey(uid, season) { return uid + '|FA' + season; }
 function tdSlug(n) { return (n || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); }
 
 function loadDepth() {
-  if (!UNCW_SCHOOL_ID) return;
+  if (!SCHOOL_ID) return;
   var token = {}; tdLoadedFor = token;
-  var depthP = recruitSupa.from('team_depth').select('*').eq('school_id', UNCW_SCHOOL_ID);
+  var depthP = recruitSupa.from('team_depth').select('*').eq('school_id', SCHOOL_ID);
   var seasons = ['FA2024','FA2025','FA2026'];
-  var statP = careerSupa ? careerSupa.from('boxscore_season_stats').select('unified_id,season,gp,starts,minutes,goals,assists,shots,sog,gk_minutes,saves,goals_against,stint_key').eq('team_id', 2403).in('season', seasons) : Promise.resolve({data:[]});
-  var ptrP  = careerSupa ? careerSupa.from('player_transfer_ratings').select('unified_id,season,composite,rating_basis,minutes').eq('team_id', 2403).in('season', seasons) : Promise.resolve({data:[]});
-  var bprP  = careerSupa ? careerSupa.from('boxscore_player_ratings').select('unified_id,season,rating,basis').eq('team_id', 2403).in('season', seasons) : Promise.resolve({data:[]});
-  var needsP = recruitSupa.from('team_needs').select('*').eq('school_id', UNCW_SCHOOL_ID).eq('season', TD_NEXT);
+  var statP = careerSupa ? careerSupa.from('boxscore_season_stats').select('unified_id,season,gp,starts,minutes,goals,assists,shots,sog,gk_minutes,saves,goals_against,stint_key').eq('team_id', HOME_TEAM_ID).in('season', seasons) : Promise.resolve({data:[]});
+  var ptrP  = careerSupa ? careerSupa.from('player_transfer_ratings').select('unified_id,season,composite,rating_basis,minutes').eq('team_id', HOME_TEAM_ID).in('season', seasons) : Promise.resolve({data:[]});
+  var bprP  = careerSupa ? careerSupa.from('boxscore_player_ratings').select('unified_id,season,rating,basis').eq('team_id', HOME_TEAM_ID).in('season', seasons) : Promise.resolve({data:[]});
+  var needsP = recruitSupa.from('team_needs').select('*').eq('school_id', SCHOOL_ID).eq('season', TD_NEXT);
   Promise.all([depthP, statP, ptrP, bprP, needsP]).then(function(r) {
     if (tdLoadedFor !== token) return;
     tdNeedsMissing = !!(r[4].error); var nd = {}; (r[4].data || []).forEach(function(x) { nd[x.pos_group] = x; }); tdNeeds = nd;
@@ -3170,7 +3176,7 @@ function tdStatLine(p, season, slot) {
 function tdPlayerHtml(p, season, slot, i) {
   var r = tdRating(p, season), st = tdStatus(p, season);
   var rv = r ? Math.round(r.v) : null;
-  var cls = rv == null ? 'none' : (rv >= TD_MED ? 'hi' : (rv < TD_PLAY ? 'lo' : ''));
+  var cls = rv == null ? 'none' : (rv >= tdMed() ? 'hi' : (rv < tdPlay() ? 'lo' : ''));
   var parts = (p.player_name || '').split(' ');
   var first = parts.shift(), last = parts.join(' ');
   // Played seasons show what happened, untouched (Colin, Nov 26): no tags, no strike-through.
@@ -3291,7 +3297,7 @@ function tdAnalyse() {
     var here = r27.filter(function(r) { return TD_GROUP[r.slot || 'OUT'] === g; });
     var proven = here.filter(function(r) {
       if (r.status === 'incoming') return false;
-      var rt = tdRating(r, TD_NEXT); if (!rt || rt.v < TD_PLAY) return false;
+      var rt = tdRating(r, TD_NEXT); if (!rt || rt.v < tdPlay()) return false;
       if (r.status === 'target') return true;
       var x = tdStats[tdKey(r.unified_id, 2026)]; return (x && (x.minutes || 0) >= 300) || rt.basis === 'coach';
     });
@@ -3378,7 +3384,7 @@ function tdNeedsHtml() {
     '<div class="tp-sum"><div><b>Add ' + total + '</b>: ' + planTxt + '</div>' +
     (allConfirmed && who ? '<div class="tp-ok">✓ Confirmed' + (who.updated_by ? ' by ' + String(who.updated_by).split('@')[0] : '') + (who.updated_at ? ', ' + new Date(who.updated_at).toLocaleDateString() : '') + '</div>'
       : '<button class="tp-confirm" onclick="tdConfirmPlan()">Confirm plan</button>') + '</div>' +
-    '<p class="hint">The analysis suggests a number for each position (bar = share of 2026 minutes coming back; proven = 300+ minutes and rated ' + TD_PLAY + '+). Set your own with − and +, then confirm. Portal options are reads from ratings only: watch them play before you trust a number.</p>';
+    '<p class="hint">The analysis suggests a number for each position (bar = share of 2026 minutes coming back; proven = 300+ minutes and rated ' + tdPlay() + '+). Set your own with − and +, then confirm. Portal options are reads from ratings only: watch them play before you trust a number.</p>';
   groups.forEach(function(x) {
     var open = tdOpen[x.g] != null ? tdOpen[x.g] : x.add > 0;
     var cands = open ? tdCands(x.g, A) : [];
@@ -3432,7 +3438,7 @@ function tdSetNeed(g, n) {
   n = Math.max(0, Math.min(9, n));
   var rows = TD_NEED.map(function(x) {
     var cur = tdNeeds[x[0]], A = null;
-    return { school_id: UNCW_SCHOOL_ID, season: TD_NEXT, pos_group: x[0], confirmed: false,
+    return { school_id: SCHOOL_ID, season: TD_NEXT, pos_group: x[0], confirmed: false,
              add_count: x[0] === g ? n : (cur ? cur.add_count : null) };
   });
   var A = tdAnalyse();
@@ -3441,7 +3447,7 @@ function tdSetNeed(g, n) {
 }
 function tdConfirmPlan() {
   var A = tdAnalyse();
-  tdNeedSave(TD_NEED.map(function(x) { return { school_id: UNCW_SCHOOL_ID, season: TD_NEXT, pos_group: x[0], add_count: A[x[0]].add, confirmed: true }; }), renderDepth);
+  tdNeedSave(TD_NEED.map(function(x) { return { school_id: SCHOOL_ID, season: TD_NEXT, pos_group: x[0], add_count: A[x[0]].add, confirmed: true }; }), renderDepth);
 }
 
 // Pencil a portal player into the 2027 depth chart: the emptiest slot of that position, ranked by her rating read.
@@ -3453,7 +3459,7 @@ function tdPencil(uid, g) {
   })[0];
   var depth = 1 + rows.filter(function(r) { if (r.slot !== slot) return false; var rt = tdRating(r, TD_NEXT); return rt && rt.v >= adj; }).length;
   var t = teamsById[p.team_id] || {};
-  var row = { school_id: UNCW_SCHOOL_ID, season: TD_NEXT, player_key: uid, unified_id: uid, player_name: p._name, slot: slot, depth: depth,
+  var row = { school_id: SCHOOL_ID, season: TD_NEXT, player_key: uid, unified_id: uid, player_name: p._name, slot: slot, depth: depth,
               status: 'target', note: 'Portal target from ' + (t.short_name || t.name || 'another school') };
   recruitSupa.from('team_depth').upsert(row, { onConflict: 'school_id,season,player_key' }).then(function(res) {
     if (res.error) { alert('Could not pencil her in: ' + res.error.message + (/check/i.test(res.error.message) ? '\n\nRun 2026-11-27_team_needs_and_targets.sql in the Recruiting DB first.' : '')); return; }
@@ -3461,7 +3467,7 @@ function tdPencil(uid, g) {
   });
 }
 function tdUnpencil(uid) {
-  recruitSupa.from('team_depth').delete().eq('school_id', UNCW_SCHOOL_ID).eq('season', TD_NEXT).eq('player_key', uid).eq('status', 'target')
+  recruitSupa.from('team_depth').delete().eq('school_id', SCHOOL_ID).eq('season', TD_NEXT).eq('player_key', uid).eq('status', 'target')
     .then(function(res) { if (res.error) { alert('Could not remove: ' + res.error.message); return; } loadDepth(); });
 }
 
@@ -3477,7 +3483,7 @@ function tdClick(encKey, season) {
   if (p.status === 'target') { var tc = ssCur(p.unified_id); if (tc) openPlayerDetail(p.unified_id, tc.season, tc.team_id); return; }
   var s = Math.min(tdSeason, 2026);
   var have = tdRate[tdKey(p.unified_id, s)] ? s : (tdRate[tdKey(p.unified_id, 2026)] ? 2026 : null);
-  if (have) openPlayerDetail(p.unified_id, 'FA' + have, 2403);
+  if (have) openPlayerDetail(p.unified_id, 'FA' + have, HOME_TEAM_ID);
 }
 
 // Edit a player for the season on screen. Editing a returner on the 2027 tab writes
@@ -3508,7 +3514,7 @@ function tdEdit(key, srcSeason) {
     if (!name) { document.getElementById('tdErr').textContent = 'Enter a name.'; return; }
     var yv = parseInt(document.getElementById('tdYear').value, 10);
     var row = {
-      school_id: UNCW_SCHOOL_ID, season: season,
+      school_id: SCHOOL_ID, season: season,
       player_key: isNew ? 'name:' + tdSlug(name) : p.player_key, unified_id: p.unified_id || null,
       player_name: name, jersey: document.getElementById('tdJersey').value.trim() || null, roster_pos: p.roster_pos || null,
       slot: document.getElementById('tdSlot').value, depth: parseInt(document.getElementById('tdDepth').value, 10) || 1,
@@ -3528,7 +3534,7 @@ function tdEdit(key, srcSeason) {
       // A grad-year fix on the 2026 row is what the 2027 analysis reads, so keep the two in step.
       // A year set on the 2027 tab for a returner is her 2027 year: keep her 2026 row one year younger, which is what the analysis reads.
       var follow = (season === TD_NEXT && !isNew && tdFind(row.player_key, 2026) && row.year_in_college)
-        ? recruitSupa.from('team_depth').update({ year_in_college: Math.max(1, row.year_in_college - 1) }).eq('school_id', UNCW_SCHOOL_ID).eq('season', 2026).eq('player_key', row.player_key)
+        ? recruitSupa.from('team_depth').update({ year_in_college: Math.max(1, row.year_in_college - 1) }).eq('school_id', SCHOOL_ID).eq('season', 2026).eq('player_key', row.player_key)
         : Promise.resolve({});
       follow.then(function() { bg.remove(); loadDepth(); });
     });
@@ -4198,7 +4204,7 @@ function shortLabel(l) {
           .replace('Save %', 'Sv%').replace(' per 90', '/90');
 }
 
-// "Formerly scouted by UNCW" — only rendered when we genuinely have a link.
+// "Formerly scouted by us" — only rendered when we genuinely have a link.
 // Opposition players aren't matched to the Recruiting DB yet (that's B13), so
 // this stays silent for them rather than implying we have history we don't.
 function profileFlag(p, roster) {

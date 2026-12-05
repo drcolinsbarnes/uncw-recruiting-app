@@ -710,6 +710,48 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
 #eiRows { max-height:46vh; overflow-y:auto; margin:10px 0; }
 .em-btns { display:flex; gap:8px; margin-top:12px; } .em-btns button { flex:1; padding:11px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; border:1px solid var(--border); background:#fff; }
 .em-btns button.go { flex:2; background:var(--navy); color:#fff; border-color:var(--navy); } .em-btns button:disabled { opacity:.5; cursor:default; }
+/* ── PROFILE (Dec 4, 2026) ── */
+.prof-av, .coach-badge.prof-av { width:34px; height:34px; min-width:34px; padding:0; border-radius:50%; background:rgba(255,255,255,.18); color:#fff;
+  border:1.5px solid rgba(255,255,255,.55); font-weight:700; font-size:13px; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-family:inherit; flex-shrink:0; }
+.prof-bg { display:none; position:fixed; inset:0; background:rgba(10,20,40,.5); z-index:500; align-items:center; justify-content:center; padding:14px; }
+.prof-box { background:#fff; color:var(--text); border-radius:14px; width:100%; max-width:380px; padding:18px; box-shadow:0 10px 40px rgba(0,0,0,.3); }
+.prof-head { display:flex; gap:12px; align-items:center; margin-bottom:12px; }
+.prof-big { width:48px; height:48px; border-radius:50%; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:17px; flex-shrink:0; }
+.prof-row { display:flex; justify-content:space-between; gap:12px; padding:8px 0; border-top:1px solid var(--border); font-size:13px; }
+.prof-row span { color:var(--muted); flex-shrink:0; } .prof-row b { font-weight:600; text-align:right; word-break:break-all; }
+.prof-btns { display:flex; gap:8px; margin-top:14px; } .prof-btns button { flex:1; padding:10px; border-radius:8px; font-weight:700; font-size:13px; cursor:pointer; border:1px solid var(--border); background:#fff; font-family:inherit; }
+.prof-btns button.out { background:var(--navy); color:#fff; border-color:var(--navy); }
+/* ── ACCOUNT PANEL (Dec 5, 2026) ── */
+.acct-box { max-width:480px; max-height:92vh; display:flex; flex-direction:column; }
+.acct-body { overflow-y:auto; flex:1; padding-right:2px; }
+.acct-tabs { display:flex; gap:2px; border-bottom:1px solid var(--border); margin:2px 0 10px; overflow-x:auto; }
+.acct-tabs button { background:none; border:none; padding:8px 10px; font:inherit; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; }
+.acct-tabs button.on { color:var(--navy); border-bottom-color:var(--navy); }
+.acct-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+.acct-body label { display:flex; flex-direction:column; gap:3px; font-size:12px; color:var(--muted); }
+.acct-body input:not([type=checkbox]):not([type=color]):not([type=file]), .acct-body select { font:inherit; font-size:13px; padding:7px 8px; border:1px solid var(--border); border-radius:7px; color:var(--text); background:#fff; width:100%; box-sizing:border-box; }
+.acct-one { margin-bottom:8px; }
+.acct-note { font-size:11.5px; color:var(--muted); margin:8px 0; line-height:1.45; }
+.acct-msg { font-size:12.5px; margin-top:8px; font-weight:600; }
+.acct-h { font-size:13px; font-weight:700; margin:14px 0 6px; }
+.acct-save, .acct-alt { padding:9px 12px; border-radius:8px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; border:1px solid var(--navy); background:var(--navy); color:#fff; margin-top:8px; }
+.acct-alt { background:#fff; color:var(--navy); }
+.acct-btnrow { display:flex; gap:8px; flex-wrap:wrap; }
+.acct-staff { display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--border); font-size:13px; }
+.acct-staff select { width:auto !important; }
+.acct-sub { font-size:11.5px; color:var(--muted); }
+.acct-you, .acct-badge { font-size:10.5px; background:#eef2f7; color:var(--navy); border-radius:10px; padding:2px 7px; font-weight:700; }
+.acct-x { background:none; border:none; color:#b91c1c; cursor:pointer; font-size:14px; }
+.acct-add { border-top:1px solid var(--border); margin-top:10px; padding-top:10px; }
+.acct-chk { flex-direction:row !important; align-items:center; gap:6px !important; font-size:13px !important; color:var(--text) !important; margin:6px 0; }
+.acct-mx { border-collapse:collapse; width:100%; font-size:12px; }
+.acct-mx th { font-weight:600; color:var(--muted); padding:4px; text-align:center; } .acct-mx td { padding:6px 4px; text-align:center; border-top:1px solid var(--border); } .acct-mx td:first-child { text-align:left; font-weight:600; }
+.acct-chips { display:flex; flex-wrap:wrap; gap:4px 10px; max-height:110px; overflow:auto; } .acct-chips label { flex-direction:row !important; align-items:center; gap:4px !important; font-size:12px !important; color:var(--text) !important; }
+.acct-logo { display:flex; gap:12px; align-items:center; margin:6px 0; } .acct-logo img { height:56px; max-width:120px; object-fit:contain; border:1px solid var(--border); border-radius:8px; padding:4px; }
+.acct-nologo { height:56px; width:90px; border:1px dashed var(--border); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); }
+.acct-cols { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; } .acct-col span { display:flex; gap:4px; align-items:center; } .acct-col input[type=color] { width:34px; height:30px; padding:0; border:1px solid var(--border); border-radius:6px; flex-shrink:0; }
+.acct-prev { display:flex; gap:8px; align-items:center; padding:10px 12px; border-radius:9px; margin:10px 0; } .acct-pill { font-size:11px; font-weight:700; color:#fff; border-radius:10px; padding:3px 9px; }
+.acct-faq { border-top:1px solid var(--border); padding:8px 0; font-size:13px; } .acct-faq summary { cursor:pointer; font-weight:600; } .acct-faq div { color:var(--muted); margin-top:6px; font-size:12.5px; }
 </style>
 </head>
 <body>
@@ -754,9 +796,9 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
     <div class="app-header">
       <div>
         <h1 id="appH1">Transfer Portal</h1>
-        <div class="sub">Women's Soccer · v6.1</div>
+        <div class="sub">Women's Soccer · v6.3</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth Recruitment</button></div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth Recruitment</button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
     </div>
 
     <div id="configWarning" class="config-warning" style="display:none;"></div>
@@ -1176,7 +1218,7 @@ function boot() {
     if (!sid) { document.getElementById('teamResultsBar').textContent = 'Your account is not linked to a school yet. Ask Colin to add you.'; return; }
     recruitSupa.from('schools').select('*').eq('id', sid).single().then(function(res) {
       if (res.error || !res.data) { console.error(res.error); return; }
-      applySchool(res.data);
+      applySchool(res.data); profLoadCoach(sid);
       if (careerSupa) loadPlayers();
       loadTeam();
     });
@@ -1230,7 +1272,7 @@ var emailInterest = {};
 function loadEmailInterest(offset, acc) {
   offset = offset || 0; acc = acc || [];
   if (!SCHOOL_ID) return;
-  recruitSupa.from('transfer_email_interest').select('unified_id,subject,received,sender_email').eq('school_id', SCHOOL_ID)
+  recruitSupa.from('transfer_email_interest').select('unified_id,subject,received,sender_email,message_id').eq('school_id', SCHOOL_ID)
     .order('received', { ascending: false }).range(offset, offset + 999)
     .then(function(r) {
       if (r.error) { console.warn('email interest', r.error.message); return; }
@@ -1238,8 +1280,8 @@ function loadEmailInterest(offset, acc) {
       if ((r.data || []).length === 1000) { loadEmailInterest(offset + 1000, acc); return; }
       var m = {}, cut = Date.now() - 14 * 864e5;
       acc.forEach(function(x) {
-        var e = m[x.unified_id] || (m[x.unified_id] = { n: 0, last: null, subject: '', email: x.sender_email });
-        e.n++;
+        var e = m[x.unified_id] || (m[x.unified_id] = { n: 0, manual: 0, last: null, subject: '', email: x.sender_email });
+        e.n++; if (/^manual-/.test(x.message_id || '')) e.manual++;
         var t = x.received ? new Date(x.received).getTime() : 0;
         if (!e.last || t > e.last) { e.last = t; e.subject = x.subject || ''; }
       });
@@ -1299,14 +1341,15 @@ function newPlayerCard(p) {
 function emailTitle(e) {
   return 'Emailed ' + homeName() + ' ' + e.n + (e.n === 1 ? ' time' : ' times') + ', last ' + new Date(e.last).toLocaleDateString();
 }
-function emailBlock(uid) {
+function emailBlock(uid) { return '<div class="eb" data-uid="' + uid + '">' + emailBlockInner(uid) + '</div>'; }
+function emailBlockInner(uid) {
   var e = emailInterest[uid];
   if (!e) return '';
   return '<div class="pt-block"><div class="pt-head">Emailed ' + homeName() +
     '<span class="pt-role" style="color:#1d4ed8;background:#dbeafe">' + e.level + '</span>' +
     (e.recent ? '<span class="pt-conf">last 14 days</span>' : '') + '</div>' +
-    '<div class="pt-body">' + e.n + (e.n === 1 ? ' email' : ' emails') + ' · most recent ' +
-    new Date(e.last).toLocaleDateString() + (e.subject ? '<br><i>' + e.subject.replace(/</g, '&lt;') + '</i>' : '') +
+    '<div class="pt-body">' + (e.n === e.manual ? 'Marked as emailed by a coach' : e.n + (e.n === 1 ? ' email' : ' emails')) + ' · most recent ' +
+    new Date(e.last).toLocaleDateString() + (e.subject && e.n !== e.manual ? '<br><i>' + e.subject.replace(/</g, '&lt;') + '</i>' : '') +
     '<br><span style="color:#6b7280">Self-reported interest; not scouted.</span></div></div>';
 }
 
@@ -1363,6 +1406,7 @@ function interestBlock(uid) {
     '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
       '<button class="sl-btn' + (on ? ' on' : '') + '" onclick="toggleShortlist(\'' + uid + '\')">' +
         (on ? '★ Shortlisted' : '☆ Add to shortlist') + '</button>' +
+      emailedBtn(uid) +
       '<label class="sl-lbl">Visit</label>' +
       '<input type="date" class="sl-date" value="' + (i.visit_date || '') + '" ' +
         'onchange="setVisit(\'' + uid + '\', this.value, document.getElementById(\'vType\').value)">' +
@@ -2121,7 +2165,7 @@ function ssCells() {
 function ssZoneOf(p) {
   if (!ssMoves) return null;
   var t = paTier(p), c = ssCells()[t + '|' + (p._stub ? '0' : ssBucket(p.minutes || 0))];
-  return c ? c.zone : null;
+  return c ? ssPrefZone(c.zone, t, (p._stub ? '0' : ssBucket(p.minutes || 0)), (teamsById[p.team_id] || {}).conference_short) : null;
 }
 function ssFitOf(uid) {
   if (!ssMoves) return null;
@@ -2131,7 +2175,7 @@ function ssFitOf(uid) {
     allPlayers.forEach(function(p) {
       if (p.season !== CURRENT_SEASON || c._byUid[p.unified_id]) return;
       var cell = c[paTier(p) + '|' + (p._stub ? '0' : ssBucket(p.minutes || 0))];
-      if (cell) c._byUid[p.unified_id] = cell.zone;
+      if (cell) c._byUid[p.unified_id] = ssPrefZone(cell.zone, paTier(p), (p._stub ? '0' : ssBucket(p.minutes || 0)), (teamsById[p.team_id] || {}).conference_short);
     });
   }
   return c._byUid[uid] || null;
@@ -4706,6 +4750,321 @@ function eiSave(){
 }
 
 (function(){ var d=document.getElementById("eiDrop"); if(!d) return; ["dragenter","dragover"].forEach(function(ev){ d.addEventListener(ev,function(e){ e.preventDefault(); d.classList.add("over"); }); }); ["dragleave","drop"].forEach(function(ev){ d.addEventListener(ev,function(e){ e.preventDefault(); d.classList.remove("over"); }); }); d.addEventListener("drop",function(e){ if(e.dataTransfer&&e.dataTransfer.files) eiTakeFiles(e.dataTransfer.files); }); })();
+</script>
+<script>
+
+/* ===== ACCOUNT PANEL (same code in Youth Recruitment and Transfer Portal, Dec 5, 2026) =====
+   Avatar -> panel with tabs: Profile | Staff | Preferences | School | Help.
+   Each app supplies: profData() -> {name,email,role,created,school,app,version,id?}, profSignOut(),
+   acctDb() -> Supabase client for the Recruiting DB, acctSchoolId(), acctConfs() -> [conference names],
+   acctBrand(schoolRow) -> re-apply colours/logo/name in that app, acctPrefsChanged() -> re-render fit tags.
+   Needs migration 2026-12-05_account_profile_school.sql. */
+var ACCT = { me: null, staff: [], school: null, tab: 'profile', loaded: false, msg: '', draft: null };
+var ACCT_TIERS = ['P4', 'High Major', 'Mid Major', 'Low Major'], ACCT_BUCKETS = ['0', '1–299', '300–799', '800+'];
+var ACCT_ROLES = { admin: 'Admin', coach: 'Coach', scout: 'Scout' };
+function acctEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function acctIsAdmin(){ return !!(ACCT.me && ACCT.me.role === 'admin'); }
+function acctHex(c, d){ c = String(c||d||'').replace('#',''); return /^[0-9a-fA-F]{6}$/.test(c) ? '#'+c : '#'+String(d||'888888').replace('#',''); }
+function profInitials(d){
+  var n=String(d.name||'').trim();
+  if(!n||n.indexOf('@')>=0){ var l=(n||d.email||'?').split('@')[0].replace(/[^A-Za-z]/g,''); return (l.slice(0,2)||'?').toUpperCase(); }
+  var p=n.split(/\s+/); return ((p[0][0]||'')+(p.length>1?p[p.length-1][0]:'')).toUpperCase();
+}
+function profRefreshAv(){
+  var d=profData(), el=document.getElementById('profAv')||document.getElementById('coachBadge');
+  if(el){ el.textContent=profInitials(d); el.title=(d.name&&d.name.indexOf('@')<0?d.name:d.email)||'Your account'; }
+}
+/* ---------- effective preferences (personal override -> school default -> model) ---------- */
+function acctPrefs(){
+  var mine=(ACCT.me&&ACCT.me.prefs)||{}, sch=(ACCT.school&&ACCT.school.prefs)||{};
+  return { sweet: mine.sweet||sch.sweet||null, email: mine.email||sch.email||{mode:'off',onlyFit:false}, sweetSource: mine.sweet?'mine':(sch.sweet?'school':'model') };
+}
+function acctSweetMatch(tier, bucket, conf){    // null = no preference set, so the model decides
+  var s=acctPrefs().sweet; if(!s||!s.cells||!s.cells.length) return null;
+  if(s.cells.indexOf(tier+'|'+bucket)<0) return false;
+  if(s.confs&&s.confs.length&&conf&&s.confs.indexOf(conf)<0) return false;
+  return true;
+}
+/* ---------- load ---------- */
+function acctLoad(cb){
+  var db=acctDb(), sid=acctSchoolId(), d=profData();
+  if(!db||!sid){ if(cb) cb(); return; }
+  Promise.all([
+    db.from('coaches').select('id,name,email,role,title,prefs,created_at').eq('school_id',sid).order('name'),
+    db.from('schools').select('*').eq('id',sid).limit(1)
+  ]).then(function(r){
+    var staff=(r[0].data||[]);
+    if(r[0].error){   // migration not run yet: fall back to the columns that already exist
+      return db.from('coaches').select('id,name,email,role,created_at').eq('school_id',sid).order('name').then(function(r2){
+        ACCT.staff=r2.data||[]; ACCT.legacy=true; acctFinishLoad(r[1].data&&r[1].data[0],d,cb);
+      });
+    }
+    ACCT.staff=staff; ACCT.legacy=false; acctFinishLoad(r[1].data&&r[1].data[0],d,cb);
+  });
+}
+function acctFinishLoad(sch,d,cb){
+  ACCT.school=sch||ACCT.school;
+  var em=String(d.email||'').toLowerCase();
+  ACCT.me=null; ACCT.staff.forEach(function(c){ if(String(c.email||'').toLowerCase()===em) ACCT.me=c; });
+  ACCT.loaded=true; if(cb) cb();
+}
+/* ---------- shell ---------- */
+function profOpen(tab){
+  ACCT.tab=typeof tab==='string'?tab:'profile'; ACCT.msg='';
+  var bg=document.getElementById('profBg');
+  if(!bg){ bg=document.createElement('div'); bg.id='profBg'; bg.className='prof-bg'; bg.onclick=function(e){ if(e.target===bg) profClose(); }; document.body.appendChild(bg); }
+  bg.style.display='flex'; acctRender();
+  acctLoad(function(){ acctRender(); profRefreshAv(); });
+}
+function profClose(){ var b=document.getElementById('profBg'); if(b) b.style.display='none'; if(ACCT.schoolBackup){ acctBrand(ACCT.schoolBackup); ACCT.schoolBackup=null; } }
+function acctTab(t){ if(ACCT.tab==='school'&&t!=='school'&&ACCT.schoolBackup){ acctBrand(ACCT.schoolBackup); ACCT.schoolBackup=null; } ACCT.tab=t; ACCT.msg=''; ACCT.draft=null; acctRender(); }
+function acctRender(){
+  var bg=document.getElementById('profBg'); if(!bg) return;
+  var d=profData(), me=ACCT.me||{}, n=String(me.name||d.name||'').trim(), isMail=!n||n.indexOf('@')>=0;
+  var role=ACCT_ROLES[String(me.role||d.role||'').toLowerCase()]||d.role||'';
+  var tabs=[['profile','Profile'],['staff','Staff'],['prefs','Preferences'],['school','School'],['help','Help']];
+  var body = !ACCT.loaded && ACCT.tab!=='help' ? '<div class="acct-note">Loading…</div>' :
+    ACCT.tab==='profile'?acctProfileHtml(d): ACCT.tab==='staff'?acctStaffHtml(): ACCT.tab==='prefs'?acctPrefsHtml(): ACCT.tab==='school'?acctSchoolHtml(): acctHelpHtml();
+  bg.innerHTML='<div class="prof-box acct-box"><div class="prof-head"><div class="prof-big">'+acctEsc(profInitials({name:n,email:d.email}))+'</div>'+
+    '<div style="min-width:0"><div style="font-size:17px;font-weight:700;">'+acctEsc(isMail?(d.email||'Signed in'):n)+'</div>'+
+    '<div style="font-size:12px;color:var(--muted);">'+acctEsc([me.title,role].filter(Boolean).join(' · '))+(ACCT.school?' · '+acctEsc(ACCT.school.name):'')+'</div></div></div>'+
+    '<div class="acct-tabs">'+tabs.map(function(t){ return '<button class="'+(ACCT.tab===t[0]?'on':'')+'" onclick="acctTab(\''+t[0]+'\')">'+t[1]+'</button>'; }).join('')+'</div>'+
+    '<div class="acct-body">'+body+'</div>'+
+    (ACCT.msg?'<div class="acct-msg">'+ACCT.msg+'</div>':'')+
+    '<div class="prof-btns"><button onclick="profClose()">Close</button><button class="out" onclick="profClose();profSignOut()">Sign out</button></div></div>';
+}
+function acctRow(k,v){ return '<div class="prof-row"><span>'+k+'</span><b>'+v+'</b></div>'; }
+function acctSay(m,bad){ ACCT.msg=(bad?'<span style="color:#b91c1c">':'<span style="color:#065f46">')+acctEsc(m)+'</span>'; acctRender(); }
+/* ---------- Profile ---------- */
+function acctProfileHtml(d){
+  var me=ACCT.me||{}, n=String(me.name||'').trim(), parts=n&&n.indexOf('@')<0?n.split(/\s+/):[], f=parts[0]||'', l=parts.slice(1).join(' ');
+  var since=(me.created_at||d.created)?new Date(me.created_at||d.created).toLocaleDateString('en-US',{month:'long',year:'numeric'}):'—';
+  if(!ACCT.me) return '<div class="acct-note">Your account isn’t listed in this school’s staff yet. Ask an admin to add you.</div>';
+  return '<div class="acct-grid"><label>First name<input id="acF" value="'+acctEsc(f)+'"></label><label>Last name<input id="acL" value="'+acctEsc(l)+'"></label></div>'+
+    '<label class="acct-one">Job title<input id="acT" value="'+acctEsc(me.title||'')+'" placeholder="e.g. Associate Head Coach"></label>'+
+    acctRow('Email',acctEsc(me.email||d.email||'—'))+
+    acctRow('Access',acctEsc(ACCT_ROLES[me.role]||me.role||'—'))+
+    acctRow('School',acctEsc((ACCT.school&&ACCT.school.name)||'—'))+acctRow('Member since',acctEsc(since))+
+    acctRow('App',acctEsc(d.app||'')+(d.version?' · '+acctEsc(d.version):''))+
+    '<div class="acct-note">Access (admin / coach / scout) is set by a school admin. Job title is just a label.</div>'+
+    '<button class="acct-save" onclick="acctSaveProfile()">Save profile</button>';
+}
+function acctSaveProfile(){
+  var me=ACCT.me; if(!me) return;
+  var f=document.getElementById('acF').value.trim(), l=document.getElementById('acL').value.trim(), t=document.getElementById('acT').value.trim();
+  if(!f){ acctSay('Enter a first name.',1); return; }
+  var upd={name:(f+' '+l).trim()}; if(!ACCT.legacy) upd.title=t||null;
+  acctDb().from('coaches').update(upd).eq('id',me.id).then(function(r){
+    if(r.error){ acctSay('Could not save: '+r.error.message,1); return; }
+    me.name=upd.name; if(!ACCT.legacy) me.title=upd.title; acctSyncMe(); acctSay('Profile saved.');
+  });
+}
+function acctSyncMe(){ if(typeof acctAfterMe==='function') acctAfterMe(ACCT.me); profRefreshAv(); }
+/* ---------- Staff ---------- */
+function acctStaffHtml(){
+  var adm=acctIsAdmin(), h='';
+  ACCT.staff.forEach(function(c){
+    var self=ACCT.me&&c.id===ACCT.me.id;
+    h+='<div class="acct-staff"><div style="min-width:0;flex:1"><b>'+acctEsc(c.name||c.email)+'</b>'+(self?' <span class="acct-you">you</span>':'')+
+      '<div class="acct-sub">'+acctEsc([c.title,c.email].filter(Boolean).join(' · '))+'</div></div>'+
+      (adm&&!self?'<select onchange="acctSetRole(\''+c.id+'\',this.value)">'+Object.keys(ACCT_ROLES).map(function(k){ return '<option value="'+k+'"'+(c.role===k?' selected':'')+'>'+ACCT_ROLES[k]+'</option>'; }).join('')+'</select>'+
+        '<button class="acct-x" title="Remove" onclick="acctRemove(\''+c.id+'\')">✕</button>':'<span class="acct-badge">'+acctEsc(ACCT_ROLES[c.role]||c.role)+'</span>')+'</div>';
+  });
+  if(adm) h+='<div class="acct-add"><b>Add staff</b><div class="acct-grid"><label>Name<input id="asN"></label><label>Email<input id="asE" type="email"></label></div>'+
+    '<div class="acct-grid"><label>Job title<input id="asT"></label><label>Access<select id="asR"><option value="coach">Coach</option><option value="scout">Scout</option><option value="admin">Admin</option></select></label></div>'+
+    '<button class="acct-save" onclick="acctAddStaff()">Add to staff</button>'+
+    '<div class="acct-note">Adding someone gives them access to this school’s data. They sign in with a one-time code sent to that email, so the address must match exactly.</div></div>';
+  else h+='<div class="acct-note">Only admins can add or remove staff and change access.</div>';
+  return h;
+}
+function acctSetRole(id,role){
+  acctDb().from('coaches').update({role:role}).eq('id',id).then(function(r){
+    if(r.error){ acctSay('Could not change access: '+r.error.message,1); acctLoad(acctRender); return; }
+    ACCT.staff.forEach(function(c){ if(c.id===id) c.role=role; }); acctSay('Access updated.');
+  });
+}
+function acctRemove(id){
+  var c=ACCT.staff.filter(function(x){ return x.id===id; })[0]; if(!c) return;
+  if(!confirm('Remove '+(c.name||c.email)+' from '+((ACCT.school||{}).name||'this school')+'? They will lose access.')) return;
+  acctDb().from('coaches').delete().eq('id',id).then(function(r){
+    if(r.error){ acctSay('Could not remove: '+r.error.message,1); return; }
+    ACCT.staff=ACCT.staff.filter(function(x){ return x.id!==id; }); acctSay('Removed.');
+  });
+}
+function acctAddStaff(){
+  var n=document.getElementById('asN').value.trim(), e=document.getElementById('asE').value.trim().toLowerCase(), t=document.getElementById('asT').value.trim(), r=document.getElementById('asR').value;
+  if(!n||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ acctSay('Enter a name and a valid email.',1); return; }
+  if(ACCT.staff.some(function(c){ return String(c.email||'').toLowerCase()===e; })){ acctSay('That email is already on staff.',1); return; }
+  var row={school_id:acctSchoolId(),name:n,email:e,role:r}; if(!ACCT.legacy&&t) row.title=t;
+  acctDb().from('coaches').insert(row).select().then(function(x){
+    if(x.error){ acctSay('Could not add: '+x.error.message,1); return; }
+    ACCT.staff=ACCT.staff.concat(x.data||[]); acctSay('Added '+n+'.');
+  });
+}
+/* ---------- Preferences ---------- */
+function acctPrefsHtml(){
+  var P=acctPrefs(), s=P.sweet||{cells:[],confs:[]}, em=P.email||{}, adm=acctIsAdmin(), h='';
+  h+='<div class="acct-h">Emails from players</div>'+
+    '<label class="acct-one">Send me a summary<select id="apEm"><option value="off"'+(em.mode==='off'?' selected':'')+'>Never</option><option value="instant"'+(em.mode==='instant'?' selected':'')+'>Each time a player emails</option><option value="daily"'+(em.mode==='daily'?' selected':'')+'>Once a day</option><option value="weekly"'+(em.mode==='weekly'?' selected':'')+'>Once a week</option></select></label>'+
+    '<label class="acct-chk"><input type="checkbox" id="apFit"'+(em.onlyFit?' checked':'')+'> Only players inside my sweet spot</label>'+
+    '<div class="acct-note">Saved now. Nothing is sent until the email service is switched on.</div>';
+  h+='<div class="acct-h">My sweet spot</div><div class="acct-note" style="margin-top:0">'+
+    (P.sweetSource==='mine'?'Using your own settings.':P.sweetSource==='school'?'Using your school’s default.':'Nothing ticked: the model’s read applies.')+' Tick the groups you want to be called a sweet spot: tier of the school she is leaving, and her minutes there this season.</div>'+
+    '<table class="acct-mx"><tr><th></th>'+ACCT_BUCKETS.map(function(b){ return '<th>'+b+' min</th>'; }).join('')+'</tr>'+
+    ACCT_TIERS.map(function(t){ return '<tr><td>'+t+'</td>'+ACCT_BUCKETS.map(function(b){ var k=t+'|'+b; return '<td><input type="checkbox" class="apCell" value="'+k+'"'+(s.cells.indexOf(k)>=0?' checked':'')+'></td>'; }).join('')+'</tr>'; }).join('')+'</table>';
+  var confs=(typeof acctConfs==='function'?acctConfs():[])||[];
+  if(confs.length) h+='<div class="acct-sub" style="margin:8px 0 4px">Conferences <span style="opacity:.7">(none ticked = any)</span></div><div class="acct-chips">'+
+    confs.map(function(c){ return '<label><input type="checkbox" class="apConf" value="'+acctEsc(c)+'"'+((s.confs||[]).indexOf(c)>=0?' checked':'')+'> '+acctEsc(c)+'</label>'; }).join('')+'</div>';
+  h+='<div class="acct-btnrow"><button class="acct-save" onclick="acctSavePrefs(\'mine\')">Save for me</button>'+
+    (adm?'<button class="acct-alt" onclick="acctSavePrefs(\'school\')">Save as school default</button>':'')+
+    (P.sweetSource==='mine'?'<button class="acct-alt" onclick="acctResetPrefs()">Use school default</button>':'')+'</div>'+
+    '<div class="acct-note">Ticked groups show as “Sweet spot” on player cards and filters in the Transfer Portal.</div>';
+  return h;
+}
+function acctReadPrefs(){
+  var cells=[].map.call(document.querySelectorAll('.apCell:checked'),function(e){ return e.value; });
+  var confs=[].map.call(document.querySelectorAll('.apConf:checked'),function(e){ return e.value; });
+  return { sweet:{cells:cells,confs:confs}, email:{mode:document.getElementById('apEm').value,onlyFit:document.getElementById('apFit').checked} };
+}
+function acctSavePrefs(scope){
+  if(ACCT.legacy){ acctSay('Run the 2026-12-05 migration first.',1); return; }
+  var p=acctReadPrefs(), db=acctDb();
+  if(scope==='school'){
+    var sp=Object.assign({},(ACCT.school&&ACCT.school.prefs)||{}); sp.sweet=p.sweet; sp.email=p.email;
+    db.from('schools').update({prefs:sp}).eq('id',acctSchoolId()).then(function(r){
+      if(r.error){ acctSay('Could not save: '+r.error.message,1); return; }
+      ACCT.school.prefs=sp; acctPrefsDone('School default saved.');
+    });
+  } else {
+    var mp=Object.assign({},ACCT.me.prefs||{}); mp.sweet=p.sweet; mp.email=p.email;
+    db.from('coaches').update({prefs:mp}).eq('id',ACCT.me.id).then(function(r){
+      if(r.error){ acctSay('Could not save: '+r.error.message,1); return; }
+      ACCT.me.prefs=mp; acctPrefsDone('Saved for you.');
+    });
+  }
+}
+function acctResetPrefs(){
+  var mp=Object.assign({},ACCT.me.prefs||{}); delete mp.sweet;
+  acctDb().from('coaches').update({prefs:mp}).eq('id',ACCT.me.id).then(function(r){
+    if(r.error){ acctSay('Could not save: '+r.error.message,1); return; }
+    ACCT.me.prefs=mp; acctPrefsDone('Back to the school default.');
+  });
+}
+function acctPrefsDone(m){ if(typeof acctPrefsChanged==='function') acctPrefsChanged(); acctSay(m); }
+/* ---------- School ---------- */
+function acctSchoolHtml(){
+  var s=ACCT.draft||ACCT.school; if(!s) return '<div class="acct-note">School details unavailable.</div>';
+  var adm=acctIsAdmin(), dis=adm?'':' disabled', p=s.prefs||{};
+  var c1=acctHex(s.primary_color,'#00326f'), c2=acctHex(s.secondary_color,'#00a6a0'), c3=acctHex(s.accent_color,'#f0c040');
+  function colr(id,lbl,c){ return '<label class="acct-col">'+lbl+'<span><input type="color" id="'+id+'" value="'+c+'" oninput="acctPreview()"'+dis+'><input id="'+id+'T" value="'+c+'" maxlength="7" oninput="acctHexType(\''+id+'\')"'+dis+'></span></label>'; }
+  return (adm?'':'<div class="acct-note" style="margin-top:0">Only admins can change school settings.</div>')+
+    '<div class="acct-grid"><label>School name<input id="scN" value="'+acctEsc(s.name||'')+'"'+dis+'></label><label>Short name<input id="scS" value="'+acctEsc(s.short_name||'')+'" placeholder="e.g. UNCW"'+dis+'></label></div>'+
+    '<div class="acct-logo">'+(s.logo_url?'<img id="scImg" src="'+acctEsc(s.logo_url)+'" alt="">':'<div class="acct-nologo">No logo</div>')+
+    (adm?'<div><input type="file" id="scF" accept="image/png,image/jpeg,image/svg+xml,image/webp" onchange="acctUpload(this)"><div class="acct-sub">PNG with a clear background works best. Max 1 MB.</div>'+(s.logo_url?'<button class="acct-alt" onclick="acctClearLogo()">Remove logo</button>':'')+'</div>':'')+'</div>'+
+    '<div class="acct-h">Brand colors</div><div class="acct-cols">'+colr('scC1','1st · headers, buttons',c1)+colr('scC2','2nd · links, highlights',c2)+colr('scC3','3rd · accents',c3)+'</div>'+
+    '<div class="acct-prev" id="scPrev" style="background:'+c1+'"><span style="color:#fff;font-weight:700">'+acctEsc(s.short_name||s.name||'School')+'</span><span class="acct-pill" style="background:'+c2+'">Sweet spot</span><span class="acct-pill" style="background:'+c3+';color:#222">New</span></div>'+
+    '<div class="acct-grid"><label>Scholarship budget<input id="scB" type="number" step="0.5" value="'+acctEsc(s.scholarship_budget==null?'':s.scholarship_budget)+'" placeholder="e.g. 11"'+dis+'></label>'+
+    '<label>Rating scale label<input id="scR" value="'+acctEsc(s.rating_scale_label||'')+'"'+dis+'></label></div>'+
+    '<div class="acct-grid"><label>Website<input id="scW" value="'+acctEsc(s.website||'')+'" placeholder="https://"'+dis+'></label><label>Support email<input id="scM" value="'+acctEsc(p.support_email||'')+'" placeholder="shown on the Help tab"'+dis+'></label></div>'+
+    acctRow('Home team','Set by the app owner')+acctRow('Staff',ACCT.staff.length+' people')+
+    (adm?'<button class="acct-save" onclick="acctSaveSchool()">Save school</button>':'');
+}
+function acctHexType(id){
+  var t=document.getElementById(id+'T').value.trim(); if(t&&t[0]!=='#') t='#'+t;
+  if(/^#[0-9a-fA-F]{6}$/.test(t)){ document.getElementById(id).value=t; acctPreview(); }
+}
+function acctDraftNow(){
+  var g=function(i){ var e=document.getElementById(i); return e?e.value:''; };
+  var s=Object.assign({},ACCT.school);
+  s.name=g('scN').trim()||s.name; s.short_name=g('scS').trim()||null; s.website=g('scW').trim()||null;
+  s.primary_color=g('scC1').replace('#',''); s.secondary_color=g('scC2').replace('#',''); s.accent_color=g('scC3').replace('#','');
+  var b=g('scB').trim(); s.scholarship_budget=b===''?null:Number(b); s.rating_scale_label=g('scR').trim()||null;
+  s.prefs=Object.assign({},(ACCT.school&&ACCT.school.prefs)||{}); s.prefs.support_email=g('scM').trim()||null;
+  return s;
+}
+function acctPreview(){
+  var c1=document.getElementById('scC1').value, c2=document.getElementById('scC2').value, c3=document.getElementById('scC3').value;
+  ['scC1','scC2','scC3'].forEach(function(i){ document.getElementById(i+'T').value=document.getElementById(i).value; });
+  var pv=document.getElementById('scPrev'); pv.style.background=c1; pv.children[1].style.background=c2; pv.children[2].style.background=c3;
+  if(!ACCT.schoolBackup) ACCT.schoolBackup=Object.assign({},ACCT.school);
+  var d=Object.assign({},ACCT.school,{primary_color:c1.replace('#',''),secondary_color:c2.replace('#',''),accent_color:c3.replace('#','')});
+  acctBrand(d);   // live preview in the app behind the panel; reverted on Close unless saved
+}
+function acctUpload(inp){
+  var f=inp.files&&inp.files[0]; if(!f) return;
+  if(f.size>1048576){ acctSay('Logo is over 1 MB. Use a smaller file.',1); return; }
+  ACCT.draft=acctDraftNow();
+  var ext=(f.name.split('.').pop()||'png').toLowerCase().replace(/[^a-z0-9]/g,''), path=acctSchoolId()+'/logo-'+Date.now()+'.'+ext;
+  acctDb().storage.from('school-logos').upload(path,f,{contentType:f.type,upsert:true}).then(function(r){
+    if(r.error){ acctSay('Upload failed: '+r.error.message,1); return; }
+    var u=acctDb().storage.from('school-logos').getPublicUrl(path).data.publicUrl;
+    ACCT.draft.logo_url=u; acctRender(); acctSay('Logo uploaded. Press Save school to keep it.');
+  });
+}
+function acctClearLogo(){ ACCT.draft=acctDraftNow(); ACCT.draft.logo_url=null; acctRender(); }
+function acctSaveSchool(){
+  if(!acctIsAdmin()) return;
+  var d=ACCT.draft?Object.assign(acctDraftNow(),{logo_url:ACCT.draft.logo_url}):acctDraftNow();
+  if(!d.name){ acctSay('School name can’t be blank.',1); return; }
+  var upd={name:d.name,short_name:d.short_name,website:d.website,primary_color:d.primary_color,secondary_color:d.secondary_color,accent_color:d.accent_color,
+    scholarship_budget:d.scholarship_budget,rating_scale_label:d.rating_scale_label,logo_url:d.logo_url,prefs:d.prefs};
+  if(ACCT.legacy){ delete upd.short_name; delete upd.website; delete upd.prefs; }
+  acctDb().from('schools').update(upd).eq('id',acctSchoolId()).select().then(function(r){
+    if(r.error||!r.data||!r.data.length){ acctSay('Could not save: '+((r.error&&r.error.message)||'not allowed'),1); return; }
+    ACCT.school=r.data[0]; ACCT.schoolBackup=null; ACCT.draft=null; acctBrand(ACCT.school); acctSay('School saved.');
+  });
+}
+/* ---------- Help ---------- */
+function acctHelpHtml(){
+  var em=ACCT.school&&ACCT.school.prefs&&ACCT.school.prefs.support_email, d=profData();
+  var faq=[['Where do I add emails from players?','Use the Add emails button, then paste or drop messages from Gmail, Outlook or Apple Mail.'],
+    ['What is a sweet spot?','The groups of players most likely to come and good enough to help. Set yours under Preferences.'],
+    ['Who can change school colors and staff?','Admins only. Ask an admin if you need a change.'],
+    ['I can’t sign in.','Sign-in uses a one-time code sent to your email. The address must match the one on your staff list.']];
+  return faq.map(function(q){ return '<details class="acct-faq"><summary>'+q[0]+'</summary><div>'+q[1]+'</div></details>'; }).join('')+
+    (em?'<a class="acct-save" style="display:block;text-align:center;text-decoration:none" href="mailto:'+acctEsc(em)+'?subject='+encodeURIComponent((d.app||'App')+' help')+'">Email support</a>':'<div class="acct-note">An admin can add a support email under School.</div>');
+}
+
+
+/* ---- manual "Emailed us" on the player card ---- */
+function emailedBtn(uid){
+  var e=emailInterest[uid], real=e?e.n-(e.manual||0):0, man=e&&e.manual>0;
+  if(real>0) return '<button class="sl-btn on" disabled title="Logged from '+real+' email'+(real===1?'':'s')+'" style="cursor:default">✉ Emailed us · '+real+'</button>';
+  return '<button class="sl-btn'+(man?' on':'')+'" onclick="toggleEmailedMark(\''+uid+'\')" title="'+(man?'Tap to clear':'Use when a player contacted you outside your inbox')+'">'+(man?'✉ Emailed us ✓':'✉ Mark as emailed us')+'</button>';
+}
+function toggleEmailedMark(uid){
+  var e=emailInterest[uid], man=e&&e.manual>0, mid='manual-'+uid, t=recruitSupa.from('transfer_email_interest');
+  var done=function(r){
+    if(r.error){ alert('Could not save: '+r.error.message); return; }
+    if(man) delete emailInterest[uid]; else emailInterest[uid]={n:1,manual:1,last:Date.now(),subject:'',email:null,level:'Emailed',recent:true};
+    refreshInterestUI(uid);
+    Array.prototype.forEach.call(document.querySelectorAll('.eb[data-uid="'+uid+'"]'),function(el){ el.outerHTML=emailBlock(uid); });
+    renderPlayers();
+  };
+  if(man) t.delete().eq('school_id',SCHOOL_ID).eq('message_id',mid).then(done);
+  else t.upsert({school_id:SCHOOL_ID,unified_id:uid,message_id:mid,sender_email:null,subject:'Marked as emailed by a coach',received:new Date().toISOString(),matched_school:null,match_conf:'MANUAL'},{onConflict:'school_id,message_id',ignoreDuplicates:true}).then(done);
+}
+/* ---- profile data for this app ---- */
+var PROF_COACH = {};
+function profLoadCoach(sid){
+  recruitSupa.auth.getSession().then(function(s){
+    var em=(s.data&&s.data.session&&s.data.session.user.email)||''; PROF_COACH={email:em}; profRefreshAv();
+    if(!em) return;
+    recruitSupa.from('coaches').select('name,role,created_at').eq('email',em).eq('school_id',sid).limit(1).then(function(r){
+      var c=r.data&&r.data[0]; if(c){ PROF_COACH={email:em,name:c.name,role:c.role,created:c.created_at}; } profRefreshAv(); acctLoad(acctPrefsChanged);
+    });
+  });
+}
+function profData(){ var v=/v[\d.]+/.exec((document.querySelector('.app-header .sub')||{}).textContent||''); return {name:PROF_COACH.name,email:PROF_COACH.email,role:PROF_COACH.role,created:PROF_COACH.created,school:SCHOOL,app:'Transfer Portal',version:v?v[0]:''}; }
+function profSignOut(){ recruitSupa.auth.signOut().then(function(){ location.reload(); }); }
+function acctDb(){ return recruitSupa; }
+function acctSchoolId(){ return SCHOOL_ID; }
+function acctConfs(){ var o={}; Object.keys(teamsById).forEach(function(k){ var c=teamsById[k].conference_short; if(c) o[c]=1; }); return Object.keys(o).sort(); }
+function acctBrand(sc){ applySchool(sc); }
+function acctAfterMe(me){ PROF_COACH.name=me.name; }
+function acctPrefsChanged(){ ssZones=null; if(typeof allPlayers!=='undefined'&&allPlayers&&allPlayers.length&&typeof renderPlayers==='function') renderPlayers(); }
+function ssPrefZone(z,tier,bucket,conf){ var m=acctSweetMatch(tier,bucket,conf); if(m===null) return z; if(m) return 'sweet'; return z==='sweet'?'sel':z; }
+
 </script>
 </body>
 </html>

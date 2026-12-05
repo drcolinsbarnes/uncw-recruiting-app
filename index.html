@@ -1628,9 +1628,17 @@ var COACHES = [
   {name:'Joe',                 role:'Recruitment Analyst'},
   {name:'Yan',                 role:'Recruitment Analyst'}
 ];
-var DIV_AGES = {'GU16':['G2010','G2011'],'GU17':['G2009','G2010'],'GU18/19':['G2007','G2008','G2009']};
-// A match's age is either an exact label (G2010) or a showcase division covering several birth years.
-function ageHits(pAge, mAge){ return DIV_AGES[mAge] ? DIV_AGES[mAge].indexOf(pAge) >= 0 : pAge === mAge; }
+// Showcase divisions → the team label ECNL uses for them this season (2026-27 teams span two birth years).
+var DIV_TEAM = {'GU15':'G2011/12','GU16':'G2010/11','GU17':'G2009/10','GU18/19':'G2008/09'};
+function _yrs(l){ return (String(l).match(/\d{4}/g)||[]).map(Number).concat(/\/(\d{2})$/.test(l) ? [2000+Number(RegExp.$1)] : []); }
+// A match's age is a division (GU16…) or an exact label. Players carry either this season's team label
+// (G2010/11, compared exactly) or an older single/double birth-year label (G2010, G2007/2008, compared by overlap).
+function ageHits(pAge, mAge){
+  var L = DIV_TEAM[mAge]; if(!L) return pAge === mAge;
+  if(pAge === L) return true;
+  if(/^G\d{4}\/\d{2}$/.test(pAge||'')) return false;
+  var want = _yrs(L); return _yrs(pAge||'').some(function(y){ return want.indexOf(y) >= 0; });
+}
 var SCHEDULE_META = {name:"ECNL Florida - Fall", dates:"Dec 5\u20137, 2026", loc:"Sanford, Florida", src:'AthleteOne event 4452, scraped Dec 5 2026'};
 var SCHEDULE = [
   {date:"Dec 5 (Sat) \u00b7 Sanford, Florida", matches:[
@@ -4433,7 +4441,7 @@ function populateSchedFilters(){
     day.matches.forEach(function(m){ fields[m.field] = true; times[m.time] = true; ages[m.age] = true; });
   });
   function tmin(t){ var x = /(\d+):(\d+) (AM|PM)/.exec(t); return ((+x[1]%12) + (x[3]==='PM'?12:0))*60 + (+x[2]); }
-  var DIV_LABEL = {'GU16':'GU16 (G2010/11)','GU17':'GU17 (G2009/10)','GU18/19':'GU18/19 (G2008/09)'};
+  var DIV_LABEL = {}; Object.keys(DIV_TEAM).forEach(function(k){ DIV_LABEL[k] = k + ' (' + DIV_TEAM[k] + ')'; });
   fill('sfDay', days);
   fill('sfAge', Object.keys(ages).sort().map(function(a){ return [a, DIV_LABEL[a]||a]; }));
   fill('sfTime', Object.keys(times).sort(function(a,b){ return tmin(a)-tmin(b); }).map(function(t){ return [t,t]; }));

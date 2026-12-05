@@ -863,7 +863,7 @@ body:not(.desk) .filter-bar.fb-closed { padding-top:4px; padding-bottom:4px; }
       <img id="appLogo" alt="" style="display:none;height:40px;margin-right:10px;object-fit:contain;">
       <div style="flex:1;min-width:0">
         <h1 id="appH1">Transfer Portal</h1>
-        <div class="sub">Women's Soccer · v7.1</div>
+        <div class="sub">Women's Soccer · v7.2</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth<span class="hide-m"> Recruitment</span></button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
     </div>
@@ -1866,21 +1866,26 @@ function sgTitle(x) { return (x || '').toLowerCase().replace(/\b\w/g, function(c
 function destName(teamId, text) { var t = teamId && teamsById[teamId]; return t ? (t.short_name || t.name) : (text || ''); }
 
 function sgLoad() {
-  if (!careerSupa) return;
+  if (sg.started && !sg.err) return;
+  sg.started = true; sg.err = '';
+  var fail = function(m) { sg.err = m; sg.started = false; console.warn('signings', m); var s = document.getElementById('screenRankings'); if (s && s.classList.contains('active')) renderSignings(); };
+  if (!careerSupa) { fail('Career database is not connected.'); return; }
   careerSupa.from('transfer_portal').select('season').order('season', { ascending: false }).limit(1).then(function(r0) {
+    if (r0.error) { fail(r0.error.message); return; }
     var cyc = r0.data && r0.data[0] && r0.data[0].season;
-    if (!cyc) return;
+    if (!cyc) { fail('No portal entries found.'); return; }
     sg.cycle = cyc; var acc = [];
     (function page(off) {
-      careerSupa.from('transfer_portal').select('*').eq('season', cyc).range(off, off + 999).then(function(r) {
-        if (r.error) { console.warn('signings', r.error.message); return; }
+      careerSupa.from('transfer_portal').select('*').eq('season', cyc).order('id').range(off, off + 999).then(function(r) {
+        if (r.error) { fail(r.error.message); return; }
         acc = acc.concat(r.data || []);
         if ((r.data || []).length === 1000) { page(off + 1000); return; }
         sg.raw = acc; sg.loaded = true; sgRecompute(); sgPending();
+        var s = document.getElementById('screenRankings'); if (s && s.classList.contains('active')) renderRankings();
       });
     })(0);
-  });
-  youthTry(['/transfer-app/youth_commits.json', 'youth_commits.json'], 0);
+  }, function(e) { fail(String(e && e.message || e)); });
+  if (youthState === 'loading' && !youthCommits.length) youthTry(['/transfer-app/youth_commits.json', 'youth_commits.json'], 0);
 }
 var youthState = 'loading';
 function youthTry(urls, i) {
@@ -1994,7 +1999,13 @@ function setSignSort(k) {
 }
 function renderSignings() {
   var bar = document.getElementById('rankResultsBar');
-  if (!sg.loaded) { document.getElementById('signBody').innerHTML = '<tr><td style="padding:20px;color:var(--muted)">Loading signings…</td></tr>'; return; }
+  if (!sg.loaded) {
+    if (!sg.started) sgLoad();
+    document.getElementById('signBody').innerHTML = sg.err
+      ? '<tr><td style="padding:20px;color:var(--muted)">Could not load signings (' + sg.err + '). <a href="#" onclick="sgLoad();renderSignings();return false;" style="color:var(--teal);font-weight:700;">Retry</a></td></tr>'
+      : '<tr><td style="padding:20px;color:var(--muted)">Loading signings…</td></tr>';
+    return;
+  }
   var tier = document.getElementById('rTier').value, conf = document.getElementById('rConf').value, q = document.getElementById('rSearch').value.toLowerCase().trim();
   var all = sgSchools();
   var rows = all.filter(function(s) {

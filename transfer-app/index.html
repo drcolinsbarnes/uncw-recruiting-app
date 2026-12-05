@@ -864,7 +864,7 @@ body:not(.desk) .filter-bar.fb-closed { padding-top:4px; padding-bottom:4px; }
         <h1 id="appH1">Transfer Portal</h1>
         <div class="sub">Women's Soccer · v6.9</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉<span class="hide-m"> Add emails</span></button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth<span class="hide-m"> Recruitment</span></button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth<span class="hide-m"> Recruitment</span></button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
     </div>
 
     <div id="configWarning" class="config-warning" style="display:none;"></div>
@@ -996,7 +996,7 @@ body:not(.desk) .filter-bar.fb-closed { padding-top:4px; padding-bottom:4px; }
     <div id="screenInsights" class="screen"><div class="stub-screen"><div><b>Insights</b>Needs the portal pool (B7) and awards data to be meaningful.</div></div></div>
     <div id="screenSchool" class="screen"><div class="sch-body" id="schoolBody"></div></div>
     <div id="screenRankings" class="screen">
-      <div class="rk-seg" role="group" aria-label="Rankings view"><button id="rkBtnTeams" class="on" onclick="rkSetMode('teams')">Team ratings</button><button id="rkBtnSign" onclick="rkSetMode('sign')">Signings</button></div>
+      <div class="rk-seg" role="group" aria-label="Rankings view"><button id="rkBtnSign" class="on" onclick="rkSetMode('sign')">Signings</button><button id="rkBtnTeams" onclick="rkSetMode('teams')">Team ratings</button></div>
       <div class="filter-bar">
         <div class="filter-row">
           <select id="rTier" onchange="renderRankings()">
@@ -1010,11 +1010,11 @@ body:not(.desk) .filter-bar.fb-closed { padding-top:4px; padding-bottom:4px; }
           <input type="text" id="rSearch" placeholder="Search school…" oninput="renderRankings()">
         </div>
       </div>
-      <div class="results-bar" id="rankResultsBar">Loading…</div>
-      <div class="ptable-wrap" id="rkTeamWrap"><table class="ptable" id="rankTable">
+      <div class="results-bar" id="rankResultsBar" style="display:none">Loading…</div>
+      <div class="ptable-wrap" id="rkTeamWrap" style="display:none"><table class="ptable" id="rankTable">
         <thead id="rankHead"></thead><tbody id="rankBody"></tbody>
       </table></div>
-      <div class="ptable-wrap" id="rkSignWrap" style="display:none"><table class="ptable stbl" id="signTable">
+      <div class="ptable-wrap" id="rkSignWrap"><table class="ptable stbl" id="signTable">
         <thead id="signHead"></thead><tbody id="signBody"></tbody>
       </table><div class="sch-note" id="signNote" style="padding:8px 12px"></div></div>
     </div>
@@ -1025,7 +1025,7 @@ body:not(.desk) .filter-bar.fb-closed { padding-top:4px; padding-bottom:4px; }
       <button class="nav-btn" onclick="showScreen('Visits')" id="navVisits"><span class="nav-icon">🏠</span>Visits</button>
       <button class="nav-btn" onclick="showScreen('Team')" id="navTeam"><span class="nav-icon">👕</span>Team</button>
       <button class="nav-btn" onclick="showScreen('Insights')" id="navInsights" style="display:none"><span class="nav-icon">📊</span>Insights</button>
-      <button class="nav-btn" onclick="showScreen('Rankings')" id="navRankings"><span class="nav-icon">🏆</span>Rankings</button>
+      <button class="nav-btn" onclick="showScreen('Rankings')" id="navRankings"><span class="nav-icon">🏆</span>Signings</button>
       <button class="nav-btn" onclick="showScreen('Portal')" id="navPortal"><span class="nav-icon">📈</span>Portal</button>
     </nav>
   </div>
@@ -1857,7 +1857,7 @@ function setRankSort(k) {
 // (TopDrawerSoccer tracker or a coach-entered new school). Stars use the player's displayed rating:
 // 90+ = 5, 80-89 = 4, 70-79 = 3, 60-69 = 2, 59 and below = 1. A signing with no rating counts in Total but in no star.
 var sg = { loaded: false, cycle: null, raw: [], entries: [], counts: { active: 0, signed: 0, committed: 0 }, schools: [] };
-var sgByUid = {}, rkMode = 'teams', youthCommits = [], sgCurKey = null;
+var sgByUid = {}, rkMode = 'sign', youthCommits = [], sgCurKey = null;
 function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function starOf(r) { return r == null ? 0 : r >= 90 ? 5 : r >= 80 ? 4 : r >= 70 ? 3 : r >= 60 ? 2 : 1; }
 function starTag(r) { var n = starOf(r); return n ? '<span class="star-tag s' + n + '">' + n + '★</span>' : '<span class="star-tag s0">NR</span>'; }
@@ -1875,12 +1875,18 @@ function sgLoad() {
         if (r.error) { console.warn('signings', r.error.message); return; }
         acc = acc.concat(r.data || []);
         if ((r.data || []).length === 1000) { page(off + 1000); return; }
-        sg.raw = acc; sg.loaded = true; sgRecompute();
+        sg.raw = acc; sg.loaded = true; sgRecompute(); sgPending();
       });
     })(0);
   });
-  fetch('youth_commits.json?v=' + Date.now()).then(function(r) { return r.ok ? r.json() : { rows: [] }; })
-    .then(function(j) { youthCommits = j.rows || []; if (sgCurKey) renderSchool(); }).catch(function() {});
+  youthTry(['/transfer-app/youth_commits.json', 'youth_commits.json'], 0);
+}
+var youthState = 'loading';
+function youthTry(urls, i) {
+  if (i >= urls.length) { youthState = 'failed'; if (sgCurKey) renderSchool(); return; }
+  fetch(urls[i] + '?v=' + Date.now()).then(function(r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function(j) { if (!j || !j.rows) throw 0; youthCommits = j.rows; youthState = 'ok'; sgPending(); if (sgCurKey) renderSchool(); })
+    .catch(function() { youthTry(urls, i + 1); });
 }
 function sgRecompute() {
   if (!sg.loaded) return;
@@ -1948,7 +1954,7 @@ function newSchoolCell(p) {
   if (n.cls === 'sg') return '<td class="col-new"><span class="ns-sg" title="Signed or enrolled elsewhere. School not recorded yet.">Signed</span></td>';
   if (n.cls === 'wd') return '<td class="col-new"><span class="ns-wd">Withdrew</span></td>';
   var t = n.team && teamsById[n.team];
-  return '<td class="col-new"><b>' + esc(n.t) + '</b>' + (t && t.conference_short ? '<div class="sub">' + esc(t.conference_short) + '</div>' : '') + '</td>';
+  return '<td class="col-new"' + (n.team ? ' style="cursor:pointer" onclick="event.stopPropagation();openSchool(\'' + n.team + '\')" title="Open school page"' : '') + '><b>' + esc(n.t) + '</b>' + (t && t.conference_short ? '<div class="sub">' + esc(t.conference_short) + '</div>' : '') + '</td>';
 }
 
 // ── school classes ──
@@ -2026,13 +2032,34 @@ function teamRate(list) {
   list.forEach(function(x) { if (x.r == null || x.basis === 'bench (floor only)') return; var w = x.minutes || 0; n += x.r * w; d += w; });
   return d > 0 ? n / d : null;
 }
+var schPending = (function() { try { var q = new URLSearchParams(location.search); return q.get('school') || q.get('team') || null; } catch (e) { return null; } })();
+function schNorm(x) { return (x || '').toLowerCase().replace(/&/g, ' and ').replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9 ]/g, ' ').replace(/\b(the|university|college|of|at)\b/g, ' ').replace(/\bst\b/g, 'state').replace(/\s+/g, ' ').trim(); }
+function schResolve(q) {
+  if (/^\d+$/.test(q) && teamsById[q]) return q;
+  var n = schNorm(q), hit = null;
+  Object.keys(teamsById).forEach(function(id) { var t = teamsById[id]; if (schNorm(t.name) === n || schNorm(t.short_name) === n) hit = hit || id; });
+  if (!hit) { var y = youthCommits.filter(function(r) { return r.team_id && schNorm(r.school) === n; })[0]; if (y) hit = String(y.team_id); }
+  return hit;
+}
+function sgPending() {
+  if (!schPending || !sg.loaded || !Object.keys(teamsById).length || youthState === 'loading') return;
+  var id = schResolve(schPending); var q = schPending; schPending = null;
+  if (id) openSchool(id); else alert('No school page found for "' + q + '"');
+}
+function schoolFor(key) {
+  var arr = sg.schools.length ? sg.schools : sgSchools();
+  var s = arr.filter(function(x) { return x.key === key; })[0];
+  if (s) return s;
+  if (/^\d+$/.test(key) && teamsById[key]) return { key: key, team_id: Number(key), name: destName(Number(key), ''), list: [], st: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }, nr: 0, sum: 0, rated: 0, pts: 0, total: 0, avg: null, rank: '—' };
+  return null;
+}
 function openSchool(key) { sgCurKey = key; renderSchool(); showScreen('School'); var b = document.getElementById('schoolBody'); if (b) b.scrollTop = 0; }
 function schClickRow(uid, team) { openPlayerDetail(uid, CURRENT_SEASON, team || null); }
 function renderSchool() {
-  var s = (sg.schools.length ? sg.schools : sgSchools()).filter(function(x) { return x.key === sgCurKey; })[0];
+  sgSchools();
+  var s = schoolFor(sgCurKey);
   var el = document.getElementById('schoolBody'); if (!el) return;
   if (!s) { el.innerHTML = '<button class="sch-back" onclick="showScreen(\'Rankings\')">‹ Back to rankings</button><p>No signings on file for this school.</p>'; return; }
-  s = sgSchools().filter(function(x) { return x.key === sgCurKey; })[0] || s;
   var tid = s.team_id, t = tid && teamsById[tid] || {};
   var cur = allPlayers.filter(function(p) { return tid && p.season === CURRENT_SEASON && !p._stub && p.team_id === tid; });
   var leaving = function(uid) { var e = sgByUid[uid]; return e && e.fromTeam === tid && e.status !== 'withdrawn' && e.status !== 'active' ? e : (e && e.fromTeam === tid && e.status === 'active' ? e : null); };
@@ -2054,10 +2081,10 @@ function renderSchool() {
       '<div class="sch-tile"><b>' + s.st[5] + ' · ' + s.st[4] + ' · ' + s.st[3] + '</b><span>5★ · 4★ · 3★ (#' + s.rank + ' by class points)</span></div></div>';
   // signings
   var sl = s.list.slice().sort(function(a, b) { return (b.r == null ? -1 : b.r) - (a.r == null ? -1 : a.r); });
-  h += '<div class="sch-sec">Signings<small>' + sl.length + '</small></div><table class="sch-tbl"><tr><th>Player</th><th>From</th><th>Pos</th><th class="r">Rating</th><th></th></tr>' +
+  h += '<div class="sch-sec">Incoming transfers<small>' + sl.length + '</small></div><table class="sch-tbl"><tr><th>Player</th><th>From</th><th>Pos</th><th class="r">Rating</th><th></th></tr>' +
     sl.map(function(x) {
       return '<tr' + (x.p ? ' class="clk" onclick="schClickRow(\'' + x.uid + '\',' + (x.p.team_id || 'null') + ')"' : '') + '><td><b>' + esc(x.name) + '</b></td><td>' + esc(destName(x.from, '')) + '</td><td>' + esc(x.pos || '') + '</td><td class="r">' + (x.r == null ? '—' : x.r) + '</td><td>' + starTag(x.r) + '</td></tr>';
-    }).join('') + '</table>';
+    }).join('') + '</table>' + (sl.length ? '' : '<div class="sch-note">No transfer signings recorded for this school yet.</div>');
   // roster
   if (tid) {
     var show = s.list.map(function(x) { return { name: x.name, pos: x.pos, minutes: x.minutes, r: x.r, tag: 'new', x: x }; })
@@ -2082,7 +2109,7 @@ function renderSchool() {
       (l.length ? '<table class="sch-tbl"><tr><th>Player</th><th>Club</th><th>Pos</th></tr>' + l.map(function(y) { return '<tr><td><b>' + esc(y.name) + '</b></td><td>' + esc(y.club || '') + '</td><td>' + esc(y.pos || '') + '</td></tr>'; }).join('') + '</table>' : '<div class="sch-note">No youth commitments on file.</div>') + '</div>';
   };
   h += '<div class="sch-sec" style="font-size:15px;margin-top:22px">Incoming youth recruits</div><div class="sch-two">' + blk(2027) + blk(2028) + '</div>' +
-    '<div class="sch-note">From the youth recruiting app. Snapshot refreshed by build_youth_commits.py' + (youthCommits.length ? '' : ' (not loaded yet)') + '.</div>';
+    (youthState === 'failed' ? '<div class="sch-note" style="color:#b91c1c">The youth commitments file (youth_commits.json) could not be loaded, so no youth recruits are listed. Make sure it was committed and pushed with the app.</div>' : '<div class="sch-note">From the youth recruiting app, class of 2027 and 2028 college commitments. Refreshed with the weekly update.</div>');
   el.innerHTML = h;
 }
 

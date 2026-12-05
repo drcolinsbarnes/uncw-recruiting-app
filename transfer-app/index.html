@@ -753,6 +753,14 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
 .acct-cols { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; } .acct-col span { display:flex; gap:4px; align-items:center; } .acct-col input[type=color] { width:34px; height:30px; padding:0; border:1px solid var(--border); border-radius:6px; flex-shrink:0; }
 .acct-prev { display:flex; gap:8px; align-items:center; padding:10px 12px; border-radius:9px; margin:10px 0; } .acct-pill { font-size:11px; font-weight:700; color:#fff; border-radius:10px; padding:3px 9px; }
 .acct-faq { border-top:1px solid var(--border); padding:8px 0; font-size:13px; } .acct-faq summary { cursor:pointer; font-weight:600; } .acct-faq div { color:var(--muted); margin-top:6px; font-size:12.5px; }
+
+/* Dec 5, 2026: on phones the filters fold away so the player list gets the screen */
+.fb-toggle { display:none; }
+body:not(.desk) .fb-toggle { display:flex; width:100%; justify-content:space-between; align-items:center; background:none; border:0; padding:4px 0; font:inherit; font-size:13px; font-weight:700; color:var(--navy); cursor:pointer; }
+body:not(.desk) .fb-toggle .fb-n { font-weight:600; font-size:11px; color:var(--muted); }
+body:not(.desk) .filter-bar.fb-closed > :not(.fb-toggle) { display:none !important; }
+body:not(.desk) .filter-bar:not(.fb-closed) { max-height:60vh; overflow-y:auto; }
+body:not(.desk) .filter-bar.fb-closed { padding-top:4px; padding-bottom:4px; }
 </style>
 </head>
 <body>
@@ -799,7 +807,7 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
       <img id="appLogo" alt="" style="display:none;height:40px;margin-right:10px;object-fit:contain;">
       <div style="flex:1;min-width:0">
         <h1 id="appH1">Transfer Portal</h1>
-        <div class="sub">Women's Soccer · v6.7</div>
+        <div class="sub">Women's Soccer · v6.8</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth Recruitment</button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
     </div>
@@ -5147,6 +5155,37 @@ function acctAfterMe(me){ PROF_COACH.name=me.name; }
 function acctPrefsChanged(){ ssZones=null; if(typeof allPlayers!=='undefined'&&allPlayers&&allPlayers.length&&typeof renderPlayers==='function') renderPlayers(); }
 function ssPrefZone(z,tier,bucket,conf){ var m=acctSweetMatch(tier,bucket,conf); if(m===null) return z; if(m) return 'sweet'; return z==='sweet'?'sel':z; }
 
+</script>
+<script>
+/* Dec 5, 2026: collapsible filter bars on phones (desktop layout unchanged) */
+function fbActive(bar) {
+  var n = 0;
+  Array.prototype.forEach.call(bar.querySelectorAll('select'), function(el) {
+    var d = null; Array.prototype.forEach.call(el.options, function(o) { if (o.defaultSelected) d = o.value; });
+    if (d === null && el.options.length) d = el.options[0].value;
+    if (el.value !== d) n++;
+  });
+  Array.prototype.forEach.call(bar.querySelectorAll('input[type=text],input[type=search],input:not([type])'), function(el) { if (el.value) n++; });
+  Array.prototype.forEach.call(bar.querySelectorAll('.rdrop > button'), function(b) { if (!/^(Any|All)\b/.test(b.textContent.trim())) n++; });
+  return n;
+}
+function fbLabel(bar) {
+  var t = bar.querySelector('.fb-toggle'); if (!t) return;
+  var n = fbActive(bar), open = !bar.classList.contains('fb-closed');
+  t.innerHTML = '<span>' + (open ? '▾ Filters' : '▸ Filters') + '</span><span class="fb-n">' + (n ? n + ' active · ' : '') + (open ? 'tap to hide' : 'tap to show') + '</span>';
+}
+function fbInit() {
+  Array.prototype.forEach.call(document.querySelectorAll('.filter-bar'), function(bar) {
+    if (bar.querySelector('.fb-toggle')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'fb-toggle';
+    b.onclick = function() { bar.classList.toggle('fb-closed'); fbLabel(bar); };
+    bar.insertBefore(b, bar.firstChild); bar.classList.add('fb-closed');
+    bar.addEventListener('change', function() { fbLabel(bar); }); bar.addEventListener('input', function() { fbLabel(bar); });
+    bar.addEventListener('click', function() { setTimeout(function() { fbLabel(bar); }, 0); });
+    fbLabel(bar);
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fbInit); else fbInit();
 </script>
 </body>
 </html>

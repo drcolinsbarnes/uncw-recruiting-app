@@ -756,7 +756,7 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
         <h1 id="appH1">Transfer Portal</h1>
         <div class="sub">Women's Soccer · v6.1</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Recruiting App</button></div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth Recruitment</button></div>
     </div>
 
     <div id="configWarning" class="config-warning" style="display:none;"></div>
@@ -1094,7 +1094,7 @@ recruitSupa.auth.onAuthStateChange(function(event, session) {
 });
 
 function switchToRecruitingApp() {
-  if (confirm('Switch to the Recruiting app?')) {
+  if (confirm('Switch to Youth Recruitment?')) {
     window.location.href = RECRUITING_APP_URL;
   }
 }

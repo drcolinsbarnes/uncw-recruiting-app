@@ -759,6 +759,7 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
 
   <!-- ══ LOGIN SCREEN (magic link — same mechanism as the recruiting app) ══ -->
   <div id="screenLogin">
+    <img id="loginLogo" alt="" style="display:none;height:72px;margin:0 auto 14px;object-fit:contain;">
     <h1 id="loginH1">Transfer Portal</h1>
     <p>Coach login — magic link, no password needed.</p>
     <input type="email" id="loginEmail" placeholder="you@school.edu">
@@ -794,9 +795,10 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
   <div id="mainApp" style="display:none; flex-direction:column; height:100%; overflow:hidden;">
 
     <div class="app-header">
-      <div>
+      <img id="appLogo" alt="" style="display:none;height:40px;margin-right:10px;object-fit:contain;">
+      <div style="flex:1;min-width:0">
         <h1 id="appH1">Transfer Portal</h1>
-        <div class="sub">Women's Soccer · v6.3</div>
+        <div class="sub">Women's Soccer · v6.4</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth Recruitment</button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
     </div>
@@ -1232,6 +1234,8 @@ function applySchool(sc) {
   R.setProperty('--navy', hx(sc.primary_color, '1a2f5e'));
   R.setProperty('--teal', hx(sc.secondary_color, '0f766e'));
   R.setProperty('--gold', hx(sc.accent_color, 'f0c040'));
+  var lg = sc.logo_url || (sc.slug === 'uncw' ? '/uncw_seahawk.png' : '');
+  ['appLogo', 'loginLogo'].forEach(function(id) { var e = document.getElementById(id); if (e) { if (lg) { e.src = lg; e.style.display = ''; } else e.style.display = 'none'; } });
   document.title = sc.name + ' Transfer Portal';
   ['appH1', 'loginH1'].forEach(function(id) { var e = document.getElementById(id); if (e) e.textContent = sc.name + ' Transfer Portal'; });
   var o = document.getElementById('fEmailAny'); if (o) o.textContent = 'Emailed ' + sc.name;

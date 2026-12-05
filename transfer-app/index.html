@@ -192,6 +192,7 @@ body {
 /* Player column narrowed; the five stat columns are all exactly equal (Colin,
    Aug 1, 2026). 5 x 14% = 70%, leaving 30% for the player identity. */
 .ptable th.col-name, .ptable td.col-name { width: 42%; }
+#playersTable th.col-name, #playersTable td.col-name { width: 30%; }
 .ptable th:not(.col-name), .ptable td:not(.col-name) { width: 11.6%; }
 /* Name cell may wrap (name, PORTAL / XFER / email tags, school) but never spill into the Rating column — Nov 25, 2026. */
 .ptable td.col-name { white-space: normal; overflow: hidden; }
@@ -619,6 +620,60 @@ body.desk .td-pitch { flex:1; }
   .td-row.mid .td-slot { width:42%; }
   .td-row.back .td-p.starter .td-s { display:none; }
 }
+
+/* ── v6.9 (Dec 5, 2026): New school column, signings rankings, school page, phone header ── */
+.ptable th.col-new, .ptable td.col-new { width: 15%; text-align: left; white-space: normal; overflow: hidden; line-height: 1.2; }
+.ptable td.col-new b { font-size: 12px; font-weight: 700; color: var(--navy); }
+.ptable td.col-new .sub { font-size: 10px; color: var(--muted); }
+.ns-lk { color: #1d4ed8; font-weight: 800; font-size: 11px; }
+.ns-sg { color: #6b7280; font-size: 11px; font-style: italic; }
+.ns-wd { color: #9ca3af; font-size: 11px; }
+.sg-chips { display: inline-flex; gap: 6px; flex-wrap: wrap; margin-left: 10px; }
+.sg-chip { font-size: 12px; background: #f3f4f6; border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; color: #374151; white-space: nowrap; }
+.sg-chip b { font-size: 13px; color: var(--navy); margin-right: 3px; }
+.sg-chip.clk { cursor: pointer; } .sg-chip.clk:hover { background: #e6f7f7; }
+.rk-seg { display: flex; gap: 0; padding: 8px 10px 0; flex-shrink: 0; }
+.rk-seg button { flex: 1; padding: 7px 8px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: #fff; color: var(--navy); cursor: pointer; }
+.rk-seg button:first-child { border-radius: 8px 0 0 8px; } .rk-seg button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+.rk-seg button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.ptable.stbl th.col-name, .ptable.stbl td.col-name { width: 31%; }
+.ptable.stbl th:not(.col-name), .ptable.stbl td:not(.col-name) { width: 7.6%; text-align: center; padding: 7px 2px; }
+.ptable.stbl td.col-name { cursor: pointer; }
+.stbl .st5 { color: #b45309; font-weight: 800; } .stbl .st0 { color: #9ca3af; }
+.stbl td.zero { color: #cbd5e1; }
+.star-tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 20px; background: #fef3c7; color: #92400e; white-space: nowrap; }
+.star-tag.s3 { background: #e0f2fe; color: #075985; } .star-tag.s2, .star-tag.s1 { background: #f3f4f6; color: #4b5563; } .star-tag.s0 { background: #f3f4f6; color: #9ca3af; }
+.sch-body { flex: 1; overflow: auto; padding: 12px 12px 80px; -webkit-overflow-scrolling: touch; }
+.sch-back { background: none; border: 0; color: var(--navy); font-weight: 700; font-size: 13px; cursor: pointer; padding: 0 0 8px; }
+.sch-h { font-size: 20px; font-weight: 800; color: var(--navy); letter-spacing: -.3px; }
+.sch-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.sch-tiles { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.sch-tile { flex: 1 1 100px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: #fff; }
+.sch-tile b { display: block; font-size: 22px; font-weight: 800; color: var(--navy); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sch-tile span { font-size: 11px; color: var(--muted); }
+.sch-tile.up b { color: #15803d; } .sch-tile.dn b { color: #b91c1c; }
+.sch-sec { font-size: 13px; font-weight: 800; color: var(--navy); margin: 16px 0 6px; }
+.sch-sec small { font-weight: 600; color: var(--muted); margin-left: 6px; }
+.sch-tbl { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; }
+.sch-tbl th { text-align: left; background: #f3f4f6; color: #374151; font-weight: 700; padding: 5px 6px; font-size: 11px; }
+.sch-tbl td { padding: 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.sch-tbl td.r, .sch-tbl th.r { text-align: right; font-variant-numeric: tabular-nums; }
+.sch-tbl tr.clk { cursor: pointer; } .sch-tbl tr.clk:hover td { background: #e6f7f7; }
+.sch-tbl tr.leaving td { color: #9ca3af; }
+.sch-tbl tr.isnew td { background: #f0fdf4; }
+.sch-two { display: flex; gap: 12px; flex-wrap: wrap; } .sch-two > div { flex: 1 1 260px; min-width: 0; }
+.sch-note { font-size: 11px; color: var(--muted); margin-top: 6px; }
+.hide-m { }
+@media (max-width: 600px) {
+  .hide-m { display: none; }
+  .app-header { flex-wrap: wrap; gap: 4px 8px; padding: 8px 12px; }
+  #appLogo { height: 30px !important; margin-right: 6px !important; }
+  .app-header h1 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-header .sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-header > div:last-child { gap: 6px !important; margin-left: auto; }
+  .switch-btn { padding: 5px 8px; font-size: 11px; }
+  .sg-chips { margin-left: 0; }
+}
 @media (prefers-reduced-motion: no-preference) { .td-p { transition: background .12s; } }
 
 .td-p.tgt { background:#f3f8ff; outline:1.5px dashed #3b82f6; outline-offset:-2px; }
@@ -807,9 +862,9 @@ body:not(.desk) .filter-bar.fb-closed { padding-top:4px; padding-bottom:4px; }
       <img id="appLogo" alt="" style="display:none;height:40px;margin-right:10px;object-fit:contain;">
       <div style="flex:1;min-width:0">
         <h1 id="appH1">Transfer Portal</h1>
-        <div class="sub">Women's Soccer · v6.8</div>
+        <div class="sub">Women's Soccer · v6.9</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth Recruitment</button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉<span class="hide-m"> Add emails</span></button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth<span class="hide-m"> Recruitment</span></button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
     </div>
 
     <div id="configWarning" class="config-warning" style="display:none;"></div>
@@ -939,7 +994,9 @@ body:not(.desk) .filter-bar.fb-closed { padding-top:4px; padding-bottom:4px; }
       <div style="display:none"><div id="teamResultsBar"></div><div id="teamList"></div></div>
     </div>
     <div id="screenInsights" class="screen"><div class="stub-screen"><div><b>Insights</b>Needs the portal pool (B7) and awards data to be meaningful.</div></div></div>
+    <div id="screenSchool" class="screen"><div class="sch-body" id="schoolBody"></div></div>
     <div id="screenRankings" class="screen">
+      <div class="rk-seg" role="group" aria-label="Rankings view"><button id="rkBtnTeams" class="on" onclick="rkSetMode('teams')">Team ratings</button><button id="rkBtnSign" onclick="rkSetMode('sign')">Signings</button></div>
       <div class="filter-bar">
         <div class="filter-row">
           <select id="rTier" onchange="renderRankings()">
@@ -954,9 +1011,12 @@ body:not(.desk) .filter-bar.fb-closed { padding-top:4px; padding-bottom:4px; }
         </div>
       </div>
       <div class="results-bar" id="rankResultsBar">Loading…</div>
-      <div class="ptable-wrap"><table class="ptable" id="rankTable">
+      <div class="ptable-wrap" id="rkTeamWrap"><table class="ptable" id="rankTable">
         <thead id="rankHead"></thead><tbody id="rankBody"></tbody>
       </table></div>
+      <div class="ptable-wrap" id="rkSignWrap" style="display:none"><table class="ptable stbl" id="signTable">
+        <thead id="signHead"></thead><tbody id="signBody"></tbody>
+      </table><div class="sch-note" id="signNote" style="padding:8px 12px"></div></div>
     </div>
 
     <nav class="bottom-nav">
@@ -1154,7 +1214,7 @@ function switchToRecruitingApp() {
 }
 
 // ── Nav ──────────────────────────────────────────────────────────────────
-var SCREENS = ['Players','PlayerDetail','Shortlist','Visits','Team','Insights','Rankings','Portal'];
+var SCREENS = ['Players','PlayerDetail','Shortlist','Visits','Team','Insights','Rankings','School','Portal'];
 // ── Desktop (Nov 26, 2026): ≥960px wide gets the three-pane layout; the card opens beside the list ──
 var DESK = window.matchMedia('(min-width: 960px)');
 function isDesk() { return DESK.matches; }
@@ -1210,6 +1270,7 @@ function showScreen(name) {
   if (name === 'Shortlist') renderShortlist();
   if (name === 'Visits')    renderVisits();
   if (name === 'Portal')    paRender();
+  if (name === 'School') { var _nb = document.getElementById('navRankings'); if (_nb) _nb.classList.add('active'); }
 }
 
 // ── Boot ─────────────────────────────────────────────────────────────────
@@ -1341,6 +1402,7 @@ function loadManualDest() {
   recruitSupa.from('transfer_destination_manual').select('*').then(function(r) {
     if (r.error) { console.warn('manual destinations', r.error.message); return; }
     var m = {}; (r.data || []).forEach(function(x) { m[x.unified_id] = x; }); manualDest = m;
+    if (typeof sgRecompute === 'function') sgRecompute();
     if (typeof renderPlayers === 'function' && typeof allPlayers !== 'undefined' && allPlayers && allPlayers.length) renderPlayers();
   });
 }
@@ -1604,7 +1666,7 @@ function attachNames() {
       tdRefresh();
       loadInterest();
       loadEmailInterest();
-      loadPortalInfo(); loadManualDest();
+      loadPortalInfo(); loadManualDest(); sgLoad();
       }); });
       return;
     }
@@ -1788,7 +1850,244 @@ function setRankSort(k) {
   renderRankings();
 }
 
+
+// ══ Signings (Dec 5, 2026, Colin) ═══════════════════════════════════════════
+// Every entry in the CURRENT portal cycle, linked to a player or not, so the counts and the school rankings
+// are not limited to players we hold stats for. A school's class is the players whose destination is known
+// (TopDrawerSoccer tracker or a coach-entered new school). Stars use the player's displayed rating:
+// 90+ = 5, 80-89 = 4, 70-79 = 3, 60-69 = 2, 59 and below = 1. A signing with no rating counts in Total but in no star.
+var sg = { loaded: false, cycle: null, raw: [], entries: [], counts: { active: 0, signed: 0, committed: 0 }, schools: [] };
+var sgByUid = {}, rkMode = 'teams', youthCommits = [], sgCurKey = null;
+function esc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function starOf(r) { return r == null ? 0 : r >= 90 ? 5 : r >= 80 ? 4 : r >= 70 ? 3 : r >= 60 ? 2 : 1; }
+function starTag(r) { var n = starOf(r); return n ? '<span class="star-tag s' + n + '">' + n + '★</span>' : '<span class="star-tag s0">NR</span>'; }
+function sgTitle(x) { return (x || '').toLowerCase().replace(/\b\w/g, function(c) { return c.toUpperCase(); }); }
+function destName(teamId, text) { var t = teamId && teamsById[teamId]; return t ? (t.short_name || t.name) : (text || ''); }
+
+function sgLoad() {
+  if (!careerSupa) return;
+  careerSupa.from('transfer_portal').select('season').order('season', { ascending: false }).limit(1).then(function(r0) {
+    var cyc = r0.data && r0.data[0] && r0.data[0].season;
+    if (!cyc) return;
+    sg.cycle = cyc; var acc = [];
+    (function page(off) {
+      careerSupa.from('transfer_portal').select('*').eq('season', cyc).range(off, off + 999).then(function(r) {
+        if (r.error) { console.warn('signings', r.error.message); return; }
+        acc = acc.concat(r.data || []);
+        if ((r.data || []).length === 1000) { page(off + 1000); return; }
+        sg.raw = acc; sg.loaded = true; sgRecompute();
+      });
+    })(0);
+  });
+  fetch('youth_commits.json?v=' + Date.now()).then(function(r) { return r.ok ? r.json() : { rows: [] }; })
+    .then(function(j) { youthCommits = j.rows || []; if (sgCurKey) renderSchool(); }).catch(function() {});
+}
+function sgRecompute() {
+  if (!sg.loaded) return;
+  var byP = {};
+  sg.raw.forEach(function(x) { var k = x.ncaa_id || x.unified_id || ('r' + x.id); (byP[k] = byP[k] || []).push(x); });
+  var out = [], seenUid = {};
+  Object.keys(byP).forEach(function(k) {
+    var es = byP[k].sort(function(a, b) { return (a.entered_date || '') < (b.entered_date || '') ? -1 : 1; });
+    var last = es[es.length - 1];
+    var uid = es.map(function(e) { return e.unified_id; }).filter(Boolean).pop() || null;
+    var dest = null;
+    for (var i = es.length - 1; i >= 0; i--) if (es[i].to_source && (es[i].to_team_id || es[i].to_school)) { dest = es[i]; break; }
+    var md = uid && manualDest[uid];
+    if (md) dest = { to_team_id: md.to_team_id, to_school: md.to_school };
+    var wd = !!(last.withdrawn || last.status === 'withdrawn');
+    var status = wd ? 'withdrawn' : dest ? 'committed' : last.status === 'active' ? 'active' : 'signed';
+    if (uid) seenUid[uid] = true;
+    out.push({ key: k, uid: uid, status: status, fromTeam: last.from_team_id,
+      first: last.display_first || last.portal_first, last: last.portal_last,
+      destTeam: dest && dest.to_team_id || null, destText: dest && dest.to_school || '' });
+  });
+  // coach-entered new schools for players who have no entry this cycle
+  Object.keys(manualDest).forEach(function(uid) {
+    if (seenUid[uid]) return; var md = manualDest[uid];
+    out.push({ key: 'm' + uid, uid: uid, status: 'committed', fromTeam: null, first: '', last: '', destTeam: md.to_team_id || null, destText: md.to_school || '' });
+  });
+  sg.entries = out; sgByUid = {};
+  var c = { active: 0, signed: 0, committed: 0 };
+  out.forEach(function(e) {
+    if (e.uid) sgByUid[e.uid] = e;
+    if (e.status === 'active') c.active++;
+    if (e.status === 'signed' || e.status === 'committed') c.signed++;
+    if (e.status === 'committed') c.committed++;
+  });
+  sg.counts = c;
+  if (typeof allPlayers !== 'undefined' && allPlayers && allPlayers.length) renderPlayers();
+  var rs = document.getElementById('screenRankings');
+  if (rs && rs.classList.contains('active')) renderRankings();
+  if (sgCurKey) renderSchool();
+}
+function sgChips() {
+  if (!sg.loaded) return '';
+  var c = sg.counts;
+  return '<span class="sg-chips">' +
+    '<span class="sg-chip clk" title="Still in the portal. Click to filter." onclick="sgFilter(\'active\')"><b>' + c.active.toLocaleString() + '</b>in the portal</span>' +
+    '<span class="sg-chip" title="Signed or enrolled somewhere else (includes the committed)"><b>' + c.signed.toLocaleString() + '</b>signed</span>' +
+    '<span class="sg-chip clk" title="Signed and we know the school. Click to filter." onclick="sgFilter(\'committed\')"><b>' + c.committed.toLocaleString() + '</b>committed</span></span>';
+}
+function sgFilter(v) { var f = document.getElementById('fXfer'); if (f) { f.value = v; renderPlayers(); } }
+
+function newSchoolOf(p) {
+  var e = sgByUid[p.unified_id];
+  if (e && e.status === 'committed') return { t: destName(e.destTeam, e.destText), cls: 'cm', team: e.destTeam };
+  if (e && e.status === 'signed') return { t: 'Signed', cls: 'sg' };
+  if (e && e.status === 'withdrawn') return { t: 'Withdrew', cls: 'wd' };
+  var h = effHist(p);
+  if (h === 'committed') { var c = committedOf(p.unified_id); if (c) return { t: destName(c.to_team_id, c.to_school), cls: 'cm', team: c.to_team_id }; }
+  if (h === 'active') return { t: 'Looking', cls: 'lk' };
+  return null;
+}
+function newSchoolCell(p) {
+  var n = newSchoolOf(p);
+  if (!n) return '<td class="col-new unrated">—</td>';
+  if (n.cls === 'lk') return '<td class="col-new"><span class="ns-lk">Looking</span></td>';
+  if (n.cls === 'sg') return '<td class="col-new"><span class="ns-sg" title="Signed or enrolled elsewhere. School not recorded yet.">Signed</span></td>';
+  if (n.cls === 'wd') return '<td class="col-new"><span class="ns-wd">Withdrew</span></td>';
+  var t = n.team && teamsById[n.team];
+  return '<td class="col-new"><b>' + esc(n.t) + '</b>' + (t && t.conference_short ? '<div class="sub">' + esc(t.conference_short) + '</div>' : '') + '</td>';
+}
+
+// ── school classes ──
+function sgSchools() {
+  var cur = {}; allPlayers.forEach(function(p) { if (p.season === CURRENT_SEASON && !p._stub) cur[p.unified_id] = p; });
+  var S = {};
+  sg.entries.forEach(function(e) {
+    if (e.status !== 'committed') return;
+    var key = e.destTeam ? String(e.destTeam) : 't:' + (e.destText || '').toLowerCase();
+    var s = S[key] = S[key] || { key: key, team_id: e.destTeam || null, name: destName(e.destTeam, e.destText), list: [], st: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }, nr: 0, sum: 0, rated: 0, pts: 0 };
+    var p = e.uid && cur[e.uid], r = p && p.composite_adj != null ? Math.round(p.composite_adj) : null;
+    var nm = p ? p._name : sgTitle(((e.first || '') + ' ' + (e.last || '')).trim());
+    if (!nm) { var any = e.uid && allPlayers.filter(function(q) { return q.unified_id === e.uid; })[0]; nm = any ? any._name : '(unknown)'; }
+    s.list.push({ uid: e.uid, name: nm, from: e.fromTeam, pos: p ? posLbl(p) : '', r: r, minutes: p ? p.minutes : null, basis: p ? p.rating_basis : null, p: p || null });
+    if (r == null) s.nr++; else { s.st[starOf(r)]++; s.sum += r; s.rated++; s.pts += starOf(r); }
+  });
+  var arr = Object.keys(S).map(function(k) { var s = S[k]; s.total = s.list.length; s.avg = s.rated ? s.sum / s.rated : null; return s; });
+  arr.sort(function(a, b) { return b.pts - a.pts || (b.avg || 0) - (a.avg || 0) || b.total - a.total; });
+  var rk = 0, prev = null;
+  arr.forEach(function(s, i) { if (s.pts !== prev) { rk = i + 1; prev = s.pts; } s.rank = rk; });
+  sg.schools = arr; return arr;
+}
+function rkSetMode(m) {
+  rkMode = m;
+  document.getElementById('rkBtnTeams').classList.toggle('on', m === 'teams');
+  document.getElementById('rkBtnSign').classList.toggle('on', m === 'sign');
+  document.getElementById('rkTeamWrap').style.display = m === 'teams' ? '' : 'none';
+  document.getElementById('rankResultsBar').style.display = m === 'teams' ? '' : 'none';
+  document.getElementById('rkSignWrap').style.display = m === 'sign' ? '' : 'none';
+  renderRankings();
+}
+var signSortKey = 'rank', signSortDir = 1;
+function setSignSort(k) {
+  if (signSortKey === k) signSortDir = -signSortDir; else { signSortKey = k; signSortDir = (k === 'name' || k === 'rank') ? 1 : -1; }
+  renderSignings();
+}
+function renderSignings() {
+  var bar = document.getElementById('rankResultsBar');
+  if (!sg.loaded) { document.getElementById('signBody').innerHTML = '<tr><td style="padding:20px;color:var(--muted)">Loading signings…</td></tr>'; return; }
+  var tier = document.getElementById('rTier').value, conf = document.getElementById('rConf').value, q = document.getElementById('rSearch').value.toLowerCase().trim();
+  var all = sgSchools();
+  var rows = all.filter(function(s) {
+    var t = s.team_id && teamsById[s.team_id] || {};
+    if (tier && t.tier !== tier) return false;
+    if (conf && t.conference_short !== conf) return false;
+    if (q && s.name.toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  var kv = function(s) { return signSortKey === 'name' ? s.name : signSortKey === 'rank' ? s.rank : signSortKey === 'avg' ? s.avg : signSortKey === 'nr' ? s.nr : signSortKey === 'total' ? s.total : signSortKey === 'pts' ? s.pts : s.st[signSortKey.slice(1)]; };
+  rows.sort(function(a, b) { var x = kv(a), y = kv(b); if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * signSortDir || a.rank - b.rank; });
+  var cols = [['name', 'School'], ['s5', '5★'], ['s4', '4★'], ['s3', '3★'], ['s2', '2★'], ['s1', '1★'], ['nr', 'NR'], ['total', 'Total'], ['avg', 'Avg'], ['pts', 'Pts']];
+  document.getElementById('signHead').innerHTML = '<tr>' + cols.map(function(c, i) {
+    var on = signSortKey === c[0];
+    return '<th class="' + (i === 0 ? 'col-name' : '') + (on ? ' sorted' : '') + '" onclick="setSignSort(\'' + c[0] + '\')"' +
+      (c[0] === 'nr' ? ' title="Signed, but no rating on file (did not play enough or not in our stats)"' : c[0] === 'pts' ? ' title="Class points: 5 per 5★, 4 per 4★ … 1 per 1★. Rank is by points."' : '') + '>' + c[1] +
+      (on ? '<span class="arrow">' + (signSortDir < 0 ? '▼' : '▲') + '</span>' : '') + '</th>';
+  }).join('') + '</tr>';
+  var z = function(v) { return v ? '<td>' + v + '</td>' : '<td class="zero">·</td>'; };
+  document.getElementById('signBody').innerHTML = rows.map(function(s) {
+    var t = s.team_id && teamsById[s.team_id] || {};
+    return '<tr onclick="openSchool(decodeURIComponent(\'' + encodeURIComponent(s.key).replace(/'/g, '%27') + '\'))">' +
+      '<td class="col-name"><span class="pos-tag">' + s.rank + '</span><b>' + esc(s.name) + '</b><div class="sub">' + esc(t.conference_short || '') + (t.tier ? ' · ' + t.tier : '') + '</div></td>' +
+      z(s.st[5]) + z(s.st[4]) + z(s.st[3]) + z(s.st[2]) + z(s.st[1]) + z(s.nr) +
+      '<td><b>' + s.total + '</b></td><td class="rating">' + (s.avg == null ? '—' : Math.round(s.avg)) + '</td><td><b>' + s.pts + '</b></td></tr>';
+  }).join('') || '<tr><td colspan="10" style="text-align:center;padding:20px;color:var(--muted)">No signings match.</td></tr>';
+  var tot = all.reduce(function(a, s) { return a + s.total; }, 0);
+  document.getElementById('signNote').innerHTML = rows.length + ' of ' + all.length + ' schools · ' + tot + ' signings with a known school · ' + (sg.cycle || '') + ' cycle. ' +
+    'Stars: 90+ = 5, 80-89 = 4, 70-79 = 3, 60-69 = 2, 59 and below = 1, from each player\'s rating on her last season. Ranked by class points (5 per 5★ … 1 per 1★). ' +
+    'The 8 of 46 TopDrawerSoccer signings missing from our portal data, and players whose school is not recorded, are not in these counts.';
+}
+
+// ── school page ──
+function teamRate(list) {
+  var n = 0, d = 0;
+  list.forEach(function(x) { if (x.r == null || x.basis === 'bench (floor only)') return; var w = x.minutes || 0; n += x.r * w; d += w; });
+  return d > 0 ? n / d : null;
+}
+function openSchool(key) { sgCurKey = key; renderSchool(); showScreen('School'); var b = document.getElementById('schoolBody'); if (b) b.scrollTop = 0; }
+function schClickRow(uid, team) { openPlayerDetail(uid, CURRENT_SEASON, team || null); }
+function renderSchool() {
+  var s = (sg.schools.length ? sg.schools : sgSchools()).filter(function(x) { return x.key === sgCurKey; })[0];
+  var el = document.getElementById('schoolBody'); if (!el) return;
+  if (!s) { el.innerHTML = '<button class="sch-back" onclick="showScreen(\'Rankings\')">‹ Back to rankings</button><p>No signings on file for this school.</p>'; return; }
+  s = sgSchools().filter(function(x) { return x.key === sgCurKey; })[0] || s;
+  var tid = s.team_id, t = tid && teamsById[tid] || {};
+  var cur = allPlayers.filter(function(p) { return tid && p.season === CURRENT_SEASON && !p._stub && p.team_id === tid; });
+  var leaving = function(uid) { var e = sgByUid[uid]; return e && e.fromTeam === tid && e.status !== 'withdrawn' && e.status !== 'active' ? e : (e && e.fromTeam === tid && e.status === 'active' ? e : null); };
+  var rost = cur.map(function(p) { return { uid: p.unified_id, name: p._name, pos: posLbl(p), r: p.composite_adj == null ? null : Math.round(p.composite_adj), minutes: p.minutes, basis: p.rating_basis, left: leaving(p.unified_id), p: p }; });
+  var before = teamRate(rost);
+  var stay = rost.filter(function(x) { return !x.left; });
+  var after = teamRate(stay.concat(s.list));
+  var delta = before != null && after != null ? after - before : null;
+  var tr = tid && teamRatings.filter(function(x) { return x.team_id === tid; })[0];
+  var fmt = function(v) { return v == null ? '—' : Math.round(v); };
+  var dcls = delta == null ? '' : delta >= 0.5 ? ' up' : delta <= -0.5 ? ' dn' : '';
+  var h = '<button class="sch-back" onclick="showScreen(\'Rankings\')">‹ Back to rankings</button>' +
+    '<div class="sch-h">' + esc(s.name) + '</div>' +
+    '<div class="sch-sub">' + esc([t.conference_short, t.tier, t.rpi_rank ? 'RPI ' + t.rpi_rank : '', tr && tr.rank_overall ? 'team rating #' + tr.rank_overall : ''].filter(Boolean).join(' · ')) + '</div>' +
+    '<div class="sch-tiles">' +
+      '<div class="sch-tile"><b>' + fmt(before) + '</b><span>Team rating, last season</span></div>' +
+      '<div class="sch-tile' + dcls + '"><b>' + fmt(after) + (delta != null ? ' <small style="font-size:12px">' + (delta >= 0 ? '+' : '−') + Math.abs(delta).toFixed(1) + '</small>' : '') + '</b><span>With signings and departures</span></div>' +
+      '<div class="sch-tile"><b>' + s.total + '</b><span>Signings · avg ' + fmt(s.avg) + '</span></div>' +
+      '<div class="sch-tile"><b>' + s.st[5] + ' · ' + s.st[4] + ' · ' + s.st[3] + '</b><span>5★ · 4★ · 3★ (#' + s.rank + ' by class points)</span></div></div>';
+  // signings
+  var sl = s.list.slice().sort(function(a, b) { return (b.r == null ? -1 : b.r) - (a.r == null ? -1 : a.r); });
+  h += '<div class="sch-sec">Signings<small>' + sl.length + '</small></div><table class="sch-tbl"><tr><th>Player</th><th>From</th><th>Pos</th><th class="r">Rating</th><th></th></tr>' +
+    sl.map(function(x) {
+      return '<tr' + (x.p ? ' class="clk" onclick="schClickRow(\'' + x.uid + '\',' + (x.p.team_id || 'null') + ')"' : '') + '><td><b>' + esc(x.name) + '</b></td><td>' + esc(destName(x.from, '')) + '</td><td>' + esc(x.pos || '') + '</td><td class="r">' + (x.r == null ? '—' : x.r) + '</td><td>' + starTag(x.r) + '</td></tr>';
+    }).join('') + '</table>';
+  // roster
+  if (tid) {
+    var show = s.list.map(function(x) { return { name: x.name, pos: x.pos, minutes: x.minutes, r: x.r, tag: 'new', x: x }; })
+      .concat(rost.slice().sort(function(a, b) { return (b.minutes || 0) - (a.minutes || 0); }).map(function(x) { return { name: x.name, pos: x.pos, minutes: x.minutes, r: x.r, tag: x.left ? 'left' : 'stay', x: x }; }));
+    h += '<div class="sch-sec">Roster<small>' + stay.length + ' returning from last season · ' + s.list.length + ' new · ' + (rost.length - stay.length) + ' in the portal or gone</small></div>' +
+      '<table class="sch-tbl"><tr><th>Player</th><th>Pos</th><th class="r">Min</th><th class="r">Rating</th><th></th></tr>' +
+      show.map(function(r) {
+        var uid = r.x.uid, p = r.x.p, lv = r.tag === 'left' ? r.x.left : null;
+        var where = lv ? (lv.status === 'committed' ? '→ ' + esc(destName(lv.destTeam, lv.destText)) : lv.status === 'active' ? 'in portal' : 'signed elsewhere') : '';
+        return '<tr class="' + (r.tag === 'new' ? 'isnew' : r.tag === 'left' ? 'leaving' : '') + (p ? ' clk' : '') + '"' + (p ? ' onclick="schClickRow(\'' + uid + '\',' + (p.team_id || 'null') + ')"' : '') + '><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.pos || '') + '</td><td class="r">' + (r.minutes == null ? '—' : Math.round(r.minutes)) + '</td><td class="r">' + (r.r == null ? '—' : r.r) + '</td><td>' +
+          (r.tag === 'new' ? '<span class="star-tag">NEW</span>' : r.tag === 'left' ? '<span style="font-size:11px">' + where + '</span>' : '') + '</td></tr>';
+      }).join('') + '</table>' +
+      '<div class="sch-note">Team rating is the minutes-weighted rating of players with enough minutes to be rated on their own play. Departures are players who entered the portal from this school this cycle. Seniors who graduate are not removed yet, so it reads a little high for programs that lose a lot of seniors.</div>';
+  } else {
+    h += '<div class="sch-note">This school is not matched to a team in our database, so there is no roster or team rating to show.</div>';
+  }
+  // incoming youth
+  var yc = youthCommits.filter(function(y) { return (tid && y.team_id === tid) || (!tid && (y.school || '').toLowerCase() === s.name.toLowerCase()); });
+  var blk = function(yr) {
+    var l = yc.filter(function(y) { return y.grad === yr; });
+    return '<div><div class="sch-sec" style="margin-top:8px">Class of ' + yr + '<small>arrives fall ' + yr + ' · ' + l.length + '</small></div>' +
+      (l.length ? '<table class="sch-tbl"><tr><th>Player</th><th>Club</th><th>Pos</th></tr>' + l.map(function(y) { return '<tr><td><b>' + esc(y.name) + '</b></td><td>' + esc(y.club || '') + '</td><td>' + esc(y.pos || '') + '</td></tr>'; }).join('') + '</table>' : '<div class="sch-note">No youth commitments on file.</div>') + '</div>';
+  };
+  h += '<div class="sch-sec" style="font-size:15px;margin-top:22px">Incoming youth recruits</div><div class="sch-two">' + blk(2027) + blk(2028) + '</div>' +
+    '<div class="sch-note">From the youth recruiting app. Snapshot refreshed by build_youth_commits.py' + (youthCommits.length ? '' : ' (not loaded yet)') + '.</div>';
+  el.innerHTML = h;
+}
+
 function renderRankings() {
+  if (rkMode === 'sign') { renderSignings(); return; }
   if (!teamRatings.length) {
     document.getElementById('rankResultsBar').textContent =
       'No team ratings yet — run build_team_ratings.py.';
@@ -2920,7 +3219,7 @@ function plBarHtml(n, rated, est, pos, note, capped) {
         '<span title="Enough minutes to be rated on her own box-score play"><i class="pl-dot r"></i><b>' + rated + '</b> rated on their play</span>' +
         '<span title="Too few minutes to judge her own play: the rating is mostly her programme\'s strength and how much she played"><i class="pl-dot e"></i><b>' + est + '</b> limited-minutes estimates</span>' +
         '<span title="No rating: no minutes or no stats on file"><i class="pl-dot n"></i><b>' + Math.max(0, n - rated - est) + '</b> no rating</span>' +
-      '</span><span class="pl-sub">' + (note ? note.replace(/^ · /, '') : '') + (capped ? (note ? ' · ' : '') + 'showing top ' + capped : '') + '</span></div>' +
+      '</span>' + sgChips() + '<span class="pl-sub">' + (note ? note.replace(/^ · /, '') : '') + (capped ? (note ? ' · ' : '') + 'showing top ' + capped : '') + '</span></div>' +
     '<div class="pl-seg" role="group" aria-label="Stat view">' +
       '<button class="' + (plView === 'tot' ? 'on' : '') + '" onclick="plSetView(\'tot\')">Totals</button>' +
       '<button class="' + (plView === 'p90' ? 'on' : '') + '" onclick="plSetView(\'p90\')">Per 90</button></div>' +
@@ -2934,6 +3233,7 @@ function sortValue(p, key) {
   if (key === 'school') return (teamsById[p.team_id] || {}).short_name || (teamsById[p.team_id] || {}).name || '';
   if (key === 'conf')   return (teamsById[p.team_id] || {}).conference_short || (teamsById[p.team_id] || {}).conference || '';
   if (key === 'tier')   return { 'P4': 'a', 'High Major': 'b', 'Mid Major': 'c', 'Low Major': 'd' }[(teamsById[p.team_id] || {}).tier] || 'z';
+  if (key === 'newschool') { var _n = newSchoolOf(p); return _n ? (_n.cls === 'cm' ? '0' + _n.t : _n.cls === 'lk' ? '1' : _n.cls === 'sg' ? '2' : '3') : '9'; }
   if (key === 'ss_role') { var _r = ssRole(p); return _r ? SS_ROLE[_r.k].o : null; }
   if (key.indexOf('x:') === 0) { var _d = PL_STAT[key.slice(2)]; var _v = _d ? _d.f(p, plB(p)) : null; return _v == null || isNaN(_v) ? null : _v; }
   if (key.indexOf('badge:') === 0) {
@@ -2981,6 +3281,7 @@ function renderPlayers() {
   var grp = PL_GRP[pos] || 'ALL', set = PL_SET[grp][plView];
   var cols = [
     { k: 'name',            t: 'Player',  cls: 'col-name' },
+    { k: 'newschool',       t: 'New school', cls: 'col-new' },
     { k: 'composite_adj',   t: 'Rating',  cls: 'col-rating' }
   ];
   if (isDesk()) {
@@ -2988,6 +3289,7 @@ function renderPlayers() {
     cols = [
       { k: 'name',            t: 'Player',  cls: 'col-name' },
       { k: 'school',          t: 'School',  cls: 'txt' },
+      { k: 'newschool',       t: 'New school', cls: 'col-new' },
       { k: 'conf',            t: 'Conf',    cls: 'txt opt' },
       { k: 'tier',            t: 'Tier',    cls: 'txt opt' },
       { k: 'composite_adj',   t: 'Rating',  cls: 'col-rating' }
@@ -3033,12 +3335,13 @@ function renderPlayers() {
              ? '<span class="xfer-tag xfer-mail" title="' + emailTitle(emailInterest[p.unified_id]) + '">✉ ' + emailInterest[p.unified_id].level + '</span>' : '') +
           (effHist(p) === 'active'
              ? '<span class="xfer-tag xfer-active" title="In the transfer portal now">PORTAL</span>' : '') +
-          (effHist(p) === 'committed' ? (function() { var c = committedOf(p.unified_id), d = c && destLabel(c); return '<span class="xfer-tag xfer-cmt" title="Committed for next season">COMMITTED' + (d ? ' → ' + d.replace(/ \(.*?\)/, '') : '') + '</span>'; })() : '') +
+          (effHist(p) === 'committed' ? '<span class="xfer-tag xfer-cmt" title="Committed for next season">COMMITTED</span>' : '') +
           (effHist(p) === 'transferred'
              ? '<span class="xfer-tag xfer-prev" title="Has transferred at least once before">XFER</span>' : '') +
           ssFitTag(p) +
           '<div class="sub">' + sch + (cf ? ' · ' + cf : '') + '</div></td>';
       }
+      if (c.k === 'newschool') return newSchoolCell(p);
       if (c.k === 'composite_adj') {
         if (p.composite_adj == null) return '<td class="col-rating unrated">n/a</td>';
         var est = p.rating_basis === 'bench (floor only)';

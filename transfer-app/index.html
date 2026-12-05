@@ -799,7 +799,7 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
       <img id="appLogo" alt="" style="display:none;height:40px;margin-right:10px;object-fit:contain;">
       <div style="flex:1;min-width:0">
         <h1 id="appH1">Transfer Portal</h1>
-        <div class="sub">Women's Soccer · v6.5</div>
+        <div class="sub">Women's Soccer · v6.7</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth Recruitment</button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
     </div>
@@ -1327,15 +1327,72 @@ function destLabel(x, fromTeam) {
   else if (t && t.tier) mv = ' · ' + t.tier;
   return name + (t && t.conference_short ? ' (' + t.conference_short + ')' : '') + mv;
 }
+var manualDest = {};   // unified_id -> transfer_destination_manual row (Recruiting DB, shared by every school)
+function loadManualDest() {
+  if (!SCHOOL_ID) return;
+  recruitSupa.from('transfer_destination_manual').select('*').then(function(r) {
+    if (r.error) { console.warn('manual destinations', r.error.message); return; }
+    var m = {}; (r.data || []).forEach(function(x) { m[x.unified_id] = x; }); manualDest = m;
+    if (typeof renderPlayers === 'function' && typeof allPlayers !== 'undefined' && allPlayers && allPlayers.length) renderPlayers();
+  });
+}
+// transfer_history as this school sees it: a coach-entered new school makes her 'committed'
+function effHist(p) { return manualDest[p.unified_id] ? 'committed' : p.transfer_history; }
 function committedOf(uid) {
-  var e = portalInfo[uid]; if (!e) return null;
+  var e = portalInfo[uid] || [], md = manualDest[uid];
+  if (md) { var last = e[e.length - 1] || {}; return { to_team_id: md.to_team_id, to_school: md.to_school, to_source: 'manual', to_confirmed: (md.set_at || '').slice(0, 10), from_team_id: last.from_team_id, season: PORTAL_CYCLE, set_by: md.set_by, note: md.note }; }
+  if (!e.length) return null;
   for (var i = e.length - 1; i >= 0; i--) if (e[i].to_source && e[i].season === PORTAL_CYCLE) return e[i];
   return null;
 }
+function destBoxInner(uid) {
+  var cm = committedOf(uid), md = manualDest[uid];
+  var src = !cm ? '' : cm.to_source === 'manual' ? 'Entered by ' + (md.set_by || 'a coach') + (md.set_by_school_name ? ' (' + md.set_by_school_name + ')' : '') + (cm.to_confirmed ? ' on ' + cm.to_confirmed : '') + (md.note ? ' · ' + md.note.replace(/</g, '&lt;') : '')
+    : 'Source: TopDrawerSoccer transfer tracker' + (cm.to_confirmed ? ', recorded ' + cm.to_confirmed : '');
+  return (cm ? '<div class="pt-body" style="background:#ecfdf5;border-radius:6px;padding:6px 8px;margin-bottom:6px"><b>Committed:</b> ' + destLabel(cm) + '<br><span style="color:#6b7280">' + src + '</span></div>' : '') +
+    '<div class="dest-edit"><button class="sl-btn" onclick="destEdit(\'' + uid + '\')">' + (cm ? (md ? 'Change new school' : 'Correct new school') : '+ Add new school') + '</button>' +
+    (md ? ' <button class="sl-btn" onclick="destClear(\'' + uid + '\')">' + (portalInfo[uid] && portalInfo[uid].some(function(x){ return x.to_source && x.season === PORTAL_CYCLE; }) ? 'Use TDS instead' : 'Remove') + '</button>' : '') + '</div>';
+}
+function destTeams() {
+  if (destTeams._l) return destTeams._l;
+  var l = []; Object.keys(teamsById).forEach(function(k) { var t = teamsById[k]; if (t.level === 'ncaa_d1' || !t.level) l.push({ id: +k, n: t.short_name || t.name }); });
+  l.sort(function(a, b) { return a.n.localeCompare(b.n); }); return (destTeams._l = l);
+}
+function destEdit(uid) {
+  var box = document.querySelector('.dest-box[data-uid="' + uid + '"] .dest-edit'); if (!box) return;
+  var md = manualDest[uid] || {}, cm = committedOf(uid) || {};
+  var cur = md.to_school || (cm.to_team_id && teamsById[cm.to_team_id] ? (teamsById[cm.to_team_id].short_name || teamsById[cm.to_team_id].name) : (cm.to_school || ''));
+  box.innerHTML = '<div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">' +
+    '<input id="destIn" list="destList" placeholder="New school (pick a DI school or type any name)" value="' + String(cur).replace(/"/g, '&quot;') + '" style="padding:7px 8px;border:1px solid var(--border);border-radius:7px;font:inherit;font-size:13px">' +
+    '<datalist id="destList">' + destTeams().map(function(t) { return '<option value="' + t.n.replace(/"/g, '&quot;') + '">'; }).join('') + '</datalist>' +
+    '<input id="destNote" placeholder="Note (optional, e.g. where you heard)" value="' + String(md.note || '').replace(/"/g, '&quot;') + '" style="padding:7px 8px;border:1px solid var(--border);border-radius:7px;font:inherit;font-size:13px">' +
+    '<div><button class="sl-btn on" onclick="destSave(\'' + uid + '\')">Save</button> <button class="sl-btn" onclick="destRefresh(\'' + uid + '\')">Cancel</button></div></div>';
+  document.getElementById('destIn').focus();
+}
+function destRefresh(uid) {
+  Array.prototype.forEach.call(document.querySelectorAll('.dest-box[data-uid="' + uid + '"]'), function(el) { el.innerHTML = destBoxInner(uid); });
+  renderPlayers();
+}
+function destSave(uid) {
+  var txt = (document.getElementById('destIn').value || '').trim(), note = (document.getElementById('destNote').value || '').trim();
+  if (!txt) { alert('Type or pick the school she is going to.'); return; }
+  var hit = destTeams().filter(function(t) { return t.n.toLowerCase() === txt.toLowerCase(); })[0];
+  var row = { unified_id: uid, set_by_school: SCHOOL_ID, set_by_school_name: (SCHOOL && SCHOOL.name) || null, to_team_id: hit ? hit.id : null, to_school: hit ? hit.n : txt, note: note || null,
+    set_by: (PROF_COACH && (PROF_COACH.name || PROF_COACH.email)) || null, set_at: new Date().toISOString() };
+  recruitSupa.from('transfer_destination_manual').upsert(row, { onConflict: 'unified_id' }).then(function(r) {
+    if (r.error) { alert('Could not save: ' + r.error.message); return; }
+    manualDest[uid] = row; destRefresh(uid);
+  });
+}
+function destClear(uid) {
+  recruitSupa.from('transfer_destination_manual').delete().eq('unified_id', uid).then(function(r) {
+    if (r.error) { alert('Could not remove: ' + r.error.message); return; }
+    delete manualDest[uid]; destRefresh(uid);
+  });
+}
 function portalBlock(uid) {
-  var e = portalInfo[uid]; if (!e || !e.length) return '';
+  var e = portalInfo[uid] || []; if (!e.length && !manualDest[uid]) return '';
   var lbl = { active: 'In the portal', signed: 'Signed elsewhere', withdrawn: 'Withdrew' };
-  var cm = committedOf(uid);
   var rows = e.slice().reverse().map(function(x) {
     var dl = destLabel(x), to = dl ? ' → <b>' + dl + '</b>' : '';
     var from = (teamsById[x.from_team_id] || {}).short_name || x.source_school || '—';
@@ -1345,8 +1402,8 @@ function portalBlock(uid) {
   var youth = e.filter(function(x) { return x.youth_id; }).pop();
   return '<div class="pt-block"><div class="pt-head">Transfer portal' +
     (e.length > 1 ? '<span class="pt-role" style="color:#92400e;background:#fef3c7">' + e.length + ' entries</span>' : '') +
-    '<span class="pt-conf">NCAA ID ' + (e[e.length - 1].ncaa_id || '—') + '</span></div>' +
-    (cm ? '<div class="pt-body" style="background:#ecfdf5;border-radius:6px;padding:6px 8px;margin-bottom:6px"><b>Committed:</b> ' + destLabel(cm) + '<br><span style="color:#6b7280">Source: TopDrawerSoccer transfer tracker' + (cm.to_confirmed ? ', recorded ' + cm.to_confirmed : '') + '</span></div>' : '') +
+    '<span class="pt-conf">NCAA ID ' + ((e[e.length - 1] || {}).ncaa_id || '—') + '</span></div>' +
+    '<div class="dest-box" data-uid="' + uid + '">' + destBoxInner(uid) + '</div>' +
     '<div class="pt-body">' + rows + '</div></div>' + (youth ? youthBlock(youth) : '');
 }
 // A player whose only record is a 0-minute row created from her portal entry (portal_new_players.py)
@@ -1539,7 +1596,7 @@ function attachNames() {
       tdRefresh();
       loadInterest();
       loadEmailInterest();
-      loadPortalInfo();
+      loadPortalInfo(); loadManualDest();
       }); });
       return;
     }
@@ -1936,7 +1993,7 @@ var PA_BCOL = { '800+ min': '#065f46', '300–799 min': '#10b981', '1–299 min'
 function paPool() {
   var seen = {};
   return allPlayers.filter(function(p) {
-    if (p.season !== CURRENT_SEASON || p.transfer_history !== 'active' || seen[p.unified_id]) return false;
+    if (p.season !== CURRENT_SEASON || effHist(p) !== 'active' || seen[p.unified_id]) return false;
     seen[p.unified_id] = 1; return true;
   });
 }
@@ -2207,7 +2264,7 @@ function ssFitOf(uid) {
 var SS_SHORT = { sweet: 'Sweet spot', sel: 'Selective', upside: 'Upside', reach: 'Reach', come: 'Would come', no: 'Not a fit' };
 function ssFitTag(p, big) {
   // shown on portal players (and on anyone once the Fit filter is in use); 'too few to tell' shows nothing
-  if (!big && p.transfer_history !== 'active' && !mdOn('fit')) return '';
+  if (!big && effHist(p) !== 'active' && !mdOn('fit')) return '';
   var z = ssFitOf(p.unified_id); if (!z || z === 'unk') return '';
   var Z = SS_Z[z];
   return '<span class="fit-tag' + (big ? ' fit-big' : '') + '" style="background:' + Z.bg + ';color:' + Z.fg + ';border-color:' + Z.ac + '" title="' +
@@ -2742,7 +2799,7 @@ function filteredPlayers() {
     if (!ratingPasses(p)) return false;
     if (minLo !== null && !q) { var _m = p.minutes || 0; if (_m < minLo || (minHi !== null && _m > minHi)) return false; }   // a name/school search always finds her, whatever her minutes
     if (rpi && (!t || !t.rpi_rank || t.rpi_rank > rpi)) return false;
-    if (xfer && p.transfer_history !== xfer) return false;
+    if (xfer && effHist(p) !== xfer) return false;
     if (awardF) {
       var aw = awardsByPlayer[p.unified_id] || [];
       if (!aw.length) return false;
@@ -2966,10 +3023,10 @@ function renderPlayers() {
           '<span class="pos-tag">' + posLbl(p) + '</span><b>' + p._name + '</b>' +
           (emailInterest[p.unified_id]
              ? '<span class="xfer-tag xfer-mail" title="' + emailTitle(emailInterest[p.unified_id]) + '">✉ ' + emailInterest[p.unified_id].level + '</span>' : '') +
-          (p.transfer_history === 'active'
+          (effHist(p) === 'active'
              ? '<span class="xfer-tag xfer-active" title="In the transfer portal now">PORTAL</span>' : '') +
-          (p.transfer_history === 'committed' ? (function() { var c = committedOf(p.unified_id), d = c && destLabel(c); return '<span class="xfer-tag xfer-cmt" title="Committed for next season">COMMITTED' + (d ? ' → ' + d.replace(/ \(.*?\)/, '') : '') + '</span>'; })() : '') +
-          (p.transfer_history === 'transferred'
+          (effHist(p) === 'committed' ? (function() { var c = committedOf(p.unified_id), d = c && destLabel(c); return '<span class="xfer-tag xfer-cmt" title="Committed for next season">COMMITTED' + (d ? ' → ' + d.replace(/ \(.*?\)/, '') : '') + '</span>'; })() : '') +
+          (effHist(p) === 'transferred'
              ? '<span class="xfer-tag xfer-prev" title="Has transferred at least once before">XFER</span>' : '') +
           ssFitTag(p) +
           '<div class="sub">' + sch + (cf ? ' · ' + cf : '') + '</div></td>';

@@ -266,6 +266,7 @@ body {
 .pa-aw { font-size:9px; font-weight:800; padding:1px 5px; border-radius:20px; margin-left:3px; background:#fef3c7; color:#92400e; }
 
 .xfer-prev { background: #ede9fe; color: #5b21b6; }
+.xfer-cmt { background: #fef3c7; color: #92400e; }
 .pos-pick { font-size: 11px; padding: 1px 4px; margin: 0 6px 0 4px; border: 1px solid #cfe9e7; border-radius: 6px; color: #00706b; background: #fff; }
 .pos-tag { display: inline-block; background: var(--navy); color: #fff; font-size: 9px;
   font-weight: 700; padding: 1px 5px; border-radius: 20px; margin-right: 4px; }
@@ -798,7 +799,7 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
       <img id="appLogo" alt="" style="display:none;height:40px;margin-right:10px;object-fit:contain;">
       <div style="flex:1;min-width:0">
         <h1 id="appH1">Transfer Portal</h1>
-        <div class="sub">Women's Soccer · v6.4</div>
+        <div class="sub">Women's Soccer · v6.5</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth Recruitment</button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
     </div>
@@ -838,6 +839,7 @@ body.desk .ptable th.col-name, body.desk .ptable td.col-name { min-width: 320px;
           <select id="fXfer" onchange="renderPlayers()">
             <option value="">Any transfer history</option>
             <option value="active" selected>In the portal now</option>
+            <option value="committed">Committed to a new school</option>
             <option value="transferred">Has transferred before</option>
             <option value="never">Never transferred</option>
           </select>
@@ -1295,7 +1297,7 @@ function loadEmailInterest(offset, acc) {
     });
 }
 // ── Every portal entry per player, all cycles (Nov 26, 2026): NCAA ID on the card + transfer history ──
-var portalInfo = {};
+var portalInfo = {}, PORTAL_CYCLE = null;
 function loadPortalInfo(offset, acc) {
   offset = offset || 0; acc = acc || [];
   careerSupa.from('transfer_portal').select('*').not('unified_id', 'is', null)
@@ -1306,7 +1308,8 @@ function loadPortalInfo(offset, acc) {
       if ((r.data || []).length === 1000) { loadPortalInfo(offset + 1000, acc); return; }
       var m = {};
       acc.forEach(function(x) { (m[x.unified_id] = m[x.unified_id] || []).push(x); });
-      portalInfo = m;
+      portalInfo = m; acc.forEach(function(x) { if (/^\d{4}-\d{2}$/.test(x.season || '') && (!PORTAL_CYCLE || x.season > PORTAL_CYCLE)) PORTAL_CYCLE = x.season; });
+      if (typeof renderPlayers === 'function' && typeof allPlayers !== 'undefined' && allPlayers && allPlayers.length) renderPlayers();
     });
 }
 function ncaaTag(uid) {
@@ -1314,19 +1317,36 @@ function ncaaTag(uid) {
   var id = e[e.length - 1].ncaa_id;
   return id ? '<span class="fit-note" style="margin-left:6px">NCAA ID ' + id + '</span>' : '';
 }
+var TIER_RANK = { 'P4': 4, 'High Major': 3, 'Mid Major': 2, 'Low Major': 1 };
+// Signed destination for a portal entry (portal_destinations.py): school, level move, conference
+function destLabel(x, fromTeam) {
+  var t = x.to_team_id && teamsById[x.to_team_id], name = t ? (t.short_name || t.name) : (x.to_school || '');
+  if (!name) return null;
+  var mv = '', f = fromTeam || teamsById[x.from_team_id];
+  if (t && f && TIER_RANK[t.tier] && TIER_RANK[f.tier] && t.tier !== f.tier) mv = TIER_RANK[t.tier] > TIER_RANK[f.tier] ? ' ▲ up to ' + t.tier : ' ▼ down to ' + t.tier;
+  else if (t && t.tier) mv = ' · ' + t.tier;
+  return name + (t && t.conference_short ? ' (' + t.conference_short + ')' : '') + mv;
+}
+function committedOf(uid) {
+  var e = portalInfo[uid]; if (!e) return null;
+  for (var i = e.length - 1; i >= 0; i--) if (e[i].to_source && e[i].season === PORTAL_CYCLE) return e[i];
+  return null;
+}
 function portalBlock(uid) {
   var e = portalInfo[uid]; if (!e || !e.length) return '';
   var lbl = { active: 'In the portal', signed: 'Signed elsewhere', withdrawn: 'Withdrew' };
+  var cm = committedOf(uid);
   var rows = e.slice().reverse().map(function(x) {
-    var to = x.to_team_id && teamsById[x.to_team_id] ? ' → ' + (teamsById[x.to_team_id].short_name || teamsById[x.to_team_id].name) : '';
+    var dl = destLabel(x), to = dl ? ' → <b>' + dl + '</b>' : '';
     var from = (teamsById[x.from_team_id] || {}).short_name || x.source_school || '—';
-    return '<div>' + x.season + ' · from <b>' + from + '</b>' + to + ' · ' + (lbl[x.status] || x.status || '') +
+    return '<div>' + x.season + ' · from <b>' + from + '</b>' + to + ' · ' + (x.to_source ? 'Committed' : (lbl[x.status] || x.status || '')) +
       (x.entered_date ? ' · entered ' + x.entered_date : '') + '</div>';
   }).join('');
   var youth = e.filter(function(x) { return x.youth_id; }).pop();
   return '<div class="pt-block"><div class="pt-head">Transfer portal' +
     (e.length > 1 ? '<span class="pt-role" style="color:#92400e;background:#fef3c7">' + e.length + ' entries</span>' : '') +
     '<span class="pt-conf">NCAA ID ' + (e[e.length - 1].ncaa_id || '—') + '</span></div>' +
+    (cm ? '<div class="pt-body" style="background:#ecfdf5;border-radius:6px;padding:6px 8px;margin-bottom:6px"><b>Committed:</b> ' + destLabel(cm) + '<br><span style="color:#6b7280">Source: TopDrawerSoccer transfer tracker' + (cm.to_confirmed ? ', recorded ' + cm.to_confirmed : '') + '</span></div>' : '') +
     '<div class="pt-body">' + rows + '</div></div>' + (youth ? youthBlock(youth) : '');
 }
 // A player whose only record is a 0-minute row created from her portal entry (portal_new_players.py)
@@ -2948,6 +2968,7 @@ function renderPlayers() {
              ? '<span class="xfer-tag xfer-mail" title="' + emailTitle(emailInterest[p.unified_id]) + '">✉ ' + emailInterest[p.unified_id].level + '</span>' : '') +
           (p.transfer_history === 'active'
              ? '<span class="xfer-tag xfer-active" title="In the transfer portal now">PORTAL</span>' : '') +
+          (p.transfer_history === 'committed' ? (function() { var c = committedOf(p.unified_id), d = c && destLabel(c); return '<span class="xfer-tag xfer-cmt" title="Committed for next season">COMMITTED' + (d ? ' → ' + d.replace(/ \(.*?\)/, '') : '') + '</span>'; })() : '') +
           (p.transfer_history === 'transferred'
              ? '<span class="xfer-tag xfer-prev" title="Has transferred at least once before">XFER</span>' : '') +
           ssFitTag(p) +

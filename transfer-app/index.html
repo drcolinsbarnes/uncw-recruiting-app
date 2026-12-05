@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Transfer Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tomorrow:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <style>
 :root {
   --teal: #00a6a0;
@@ -819,28 +817,6 @@ body:not(.desk) .filter-bar.fb-closed > :not(.fb-toggle) { display:none !importa
 body:not(.desk) .filter-bar:not(.fb-closed) { max-height:60vh; overflow-y:auto; }
 body:not(.desk) .filter-bar.fb-closed { padding-top:4px; padding-bottom:4px; }
 
-/* ═══ SHARED CHROME — keep this block IDENTICAL in index.html (youth) and transfer-app/index.html (Dec 5, 2026) ═══
-   One font, one header, one button style, one nav, one control size, so moving between the apps reads as one product. */
-body, button, input, select, textarea { font-family: 'Tomorrow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-.app-header { display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: var(--navy); color: #fff; flex-shrink: 0; }
-.app-header img { height: 36px; border-radius: 4px; object-fit: contain; }
-.app-header h1 { font-size: 15px; font-weight: 700; line-height: 1.2; }
-.app-header .sub, .app-header .header-title p { font-size: 11px; font-weight: 400; opacity: .75; line-height: 1.3; }
-.hdr-btn { background: rgba(255,255,255,.12) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.3) !important; border-radius: 8px !important;
-  padding: 6px 10px !important; font-size: 11px !important; font-weight: 700 !important; line-height: 1.2; cursor: pointer; white-space: nowrap; max-width: none !important; }
-.hdr-btn:hover { background: rgba(255,255,255,.22) !important; }
-.bottom-nav .nav-btn { padding: 9px 2px 8px; font-size: 10px; font-weight: 600; gap: 3px; color: rgba(255,255,255,.6); }
-.bottom-nav .nav-btn .nav-icon { font-size: 19px; line-height: 1; }
-.bottom-nav .nav-btn.active { color: var(--gold); }
-.filter-row select, .filter-row input { font-size: 12.5px; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); }
-.filter-row select:focus, .filter-row input:focus { outline: 2px solid var(--teal); }
-.results-bar { font-size: 12px; color: var(--muted); }
-@media (max-width: 600px) {
-  .app-header { gap: 8px; padding: 8px 12px; flex-wrap: wrap; }
-  .app-header img { height: 30px; }
-  .app-header h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-}
-/* ═══ end shared chrome ═══ */
 </style>
 </head>
 <body>
@@ -887,9 +863,9 @@ body, button, input, select, textarea { font-family: 'Tomorrow', -apple-system, 
       <img id="appLogo" alt="" style="display:none;height:40px;margin-right:10px;object-fit:contain;">
       <div style="flex:1;min-width:0">
         <h1 id="appH1">Transfer Portal</h1>
-        <div class="sub">Women's Soccer · v7.0</div>
+        <div class="sub">Women's Soccer · v7.1</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn hdr-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn hdr-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth<span class="hide-m"> Recruitment</span></button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
+      <div style="display:flex;gap:8px;align-items:center;"><button class="switch-btn" id="addEmailsBtn" onclick="openEmailImport()">✉ Add emails</button><button class="switch-btn" id="youthBtn" style="display:none" onclick="switchToRecruitingApp()">↔ Youth<span class="hide-m"> Recruitment</span></button><button class="prof-av" id="profAv" onclick="profOpen()" title="Your profile">?</button></div>
     </div>
 
     <div id="configWarning" class="config-warning" style="display:none;"></div>
